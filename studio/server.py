@@ -665,10 +665,12 @@ def _blender_path() -> str | None:
 
 
 def _assets_3d_context() -> dict:
-    """Recharge les manifests 3D (petits fichiers) : personnages, visages, liaisons de scènes."""
-    ctx: dict = {"characters": {}, "faces": {}, "bindings": {"default": None, "scenes": {}}, "errors": []}
+    """Recharge les manifests 3D (petits fichiers) : personnages, visages, liaisons de scènes, loader modulaire."""
+    ctx: dict = {"characters": {}, "faces": {}, "bindings": {"default": None, "scenes": {}}, "asset_loader": {}, "errors": []}
     try:
-        characters = json.loads(CHARACTERS_MANIFEST.read_text(encoding="utf-8")).get("characters") or []
+        characters_doc = json.loads(CHARACTERS_MANIFEST.read_text(encoding="utf-8"))
+        characters = characters_doc.get("characters") or []
+        ctx["asset_loader"] = characters_doc.get("asset_loader") if isinstance(characters_doc.get("asset_loader"), dict) else {}
         faces = json.loads(FACES_MANIFEST.read_text(encoding="utf-8")).get("faces") or []
         bindings = json.loads(SCENE_BINDINGS.read_text(encoding="utf-8"))
     except FileNotFoundError as exc:
@@ -705,49 +707,133 @@ def _safe_asset(rel: object, root: Path) -> Path | None:
     return candidate
 
 
+CAMERA_PRESETS = ("wide", "medium", "close_up")
+ANIMATIONS = ("idle_bounce", "nod", "shake", "zoom_in")
+ASSET_EXTS = (".blend", ".glb")
+
+
+def _character_asset_candidates(ch: dict, cid: str) -> list[dict]:
+    """Candidats d'asset modulaire d'un personnage : champs `asset`, `glb`, `blend` puis chemins conventionnels."""
+    out: list[dict] = []
+    for field in ("asset", "glb", "blend"):
+        rel = ch.get(field)
+        if isinstance(rel, str) and rel:
+            out.append({"field": field, "rel": rel})
+    for ext in (".glb", ".blend"):
+        out.append({"field": "convention", "rel": f"assets/characters/{cid}{ext}"})
+    return out
+
+
+def _asset_exists(rel: object) -> Path | None:
+    """Chemin absolu d'un asset .blend/.glb existant sous assets/characters/, sinon None."""
+    if not isinstance(rel, str) or not rel.lower().endswith(ASSET_EXTS) or rel.startswith("/") or "\\" in rel:
+        return None
+    path = _safe_asset(rel, ASSETS_DIR / "characters")
+    if path is None or not path.is_file():
+        return None
+    return path
+
+
 def _resolve_scene_3d(ctx: dict, scene_id: object) -> dict:
-    """Résout character_id + face_id d'une scène (liaison explicite, sinon `default`) et ses chemins assets."""
+    """Résout character_id + face_id + profil (camera_preset, anim) et l'asset modulaire (.blend/.glb).
+
+    Repli explicite : si l'asset du personnage est absent, utilise l'asset de repli déclaré
+    (voxel_hero.blend) et le signale dans `asset_fallback`.
+    """
     ref, source = None, None
+    default_ref = ctx["bindings"].get("default") if isinstance(ctx["bindings"], dict) else None
     if isinstance(scene_id, str) and scene_id in ctx["bindings"]["scenes"]:
         ref, source = ctx["bindings"]["scenes"][scene_id], "scene"
-    elif ctx["bindings"]["default"]:
-        ref, source = ctx["bindings"]["default"], "default"
+    elif default_ref:
+        ref, source = default_ref, "default"
     if not ref:
         return {"ok": False, "scene_id": scene_id, "reason": "aucune référence character_id/face_id (scene_bindings)"}
     cid, fid = ref.get("character_id"), ref.get("face_id")
-    ch = ctx["characters"].get(cid) if isinstance(cid, str) else None
     face = ctx["faces"].get(fid) if isinstance(fid, str) else None
-    if ch is None:
-        return {"ok": False, "scene_id": scene_id, "character_id": cid, "face_id": fid,
-                "reason": f"character_id inconnu dans characters_manifest : {cid}"}
     if face is None:
         return {"ok": False, "scene_id": scene_id, "character_id": cid, "face_id": fid,
                 "reason": f"face_id inconnu dans faces_manifest : {fid}"}
     if face.get("mode") != "RGBA":
         return {"ok": False, "scene_id": scene_id, "character_id": cid, "face_id": fid,
                 "reason": f"visage {fid} non RGBA (mode={face.get('mode')!r})"}
-    blend = _safe_asset(ch.get("blend"), ASSETS_DIR / "characters")
     face_png = _safe_asset(face.get("file"), ASSETS_DIR / "faces")
-    if blend is None or not blend.is_file():
-        return {"ok": False, "scene_id": scene_id, "character_id": cid, "face_id": fid,
-                "reason": f"asset .blend manquant ou hors assets/characters : {ch.get('blend')}"}
     if face_png is None or not face_png.is_file():
         return {"ok": False, "scene_id": scene_id, "character_id": cid, "face_id": fid,
                 "reason": f"asset PNG manquant ou hors assets/faces : {face.get('file')}"}
+
+    # profil de scène : champ de la liaison, sinon celui du bloc `default`, sinon défauts du script
+    def _profile(key: str, allowed: tuple, fallback: str) -> tuple[str, str]:
+        val = ref.get(key)
+        origin = "scene" if val in allowed else None
+        if origin is None and isinstance(default_ref, dict) and default_ref.get(key) in allowed:
+            val, origin = default_ref.get(key), "default"
+        if origin is None:
+            return fallback, "default_script"
+        return str(val), origin
+
+    camera_preset, camera_src = _profile("camera_preset", CAMERA_PRESETS, "medium")
+    anim, anim_src = _profile("anim", ANIMATIONS, "none")
+    profile = {"camera_preset": camera_preset, "camera_preset_source": camera_src, "anim": anim, "anim_source": anim_src}
+
+    # personnage + asset modulaire (.blend/.glb) avec repli explicite sur voxel_hero.blend
+    ch = ctx["characters"].get(cid) if isinstance(cid, str) else None
+    if ch is None:
+        return {"ok": False, "scene_id": scene_id, "character_id": cid, "face_id": fid,
+                "reason": f"character_id inconnu dans characters_manifest : {cid}", **profile}
+    asset_path, asset_rel, asset_field = None, None, None
+    tried: list[str] = []
+    for cand in _character_asset_candidates(ch, str(cid)):
+        if cand["rel"] not in tried:
+            tried.append(cand["rel"])
+        path = _asset_exists(cand["rel"])
+        if path is not None:
+            asset_path, asset_rel, asset_field = path, cand["rel"], cand["field"]
+            break
     decal = ch.get("face_decal") if isinstance(ch.get("face_decal"), dict) else {}
+    used_char_id, used_ch, asset_fallback = str(cid), ch, None
+    if asset_path is None:
+        loader = ctx.get("asset_loader") if isinstance(ctx.get("asset_loader"), dict) else {}
+        fb_cid = str(loader.get("fallback_character_id") or "voxel_hero")
+        fb_rel = loader.get("fallback_asset") or f"assets/characters/{fb_cid}.blend"
+        fb_path = _asset_exists(fb_rel)
+        fb_ch = ctx["characters"].get(fb_cid) if isinstance(ctx["characters"].get(fb_cid), dict) else None
+        if fb_path is None and fb_ch is not None:
+            for cand in _character_asset_candidates(fb_ch, fb_cid):
+                p = _asset_exists(cand["rel"])
+                if p is not None:
+                    fb_path, fb_rel = p, cand["rel"]
+                    break
+        if fb_path is None:
+            return {"ok": False, "scene_id": scene_id, "character_id": cid, "face_id": fid,
+                    "reason": f"asset 3D absent pour {cid} (essayés : {', '.join(tried)}) et repli {fb_rel} indisponible",
+                    **profile}
+        asset_path, asset_rel, asset_field = fb_path, fb_rel, "fallback"
+        asset_fallback = {
+            "scene_id": scene_id, "requested_character_id": str(cid), "requested_assets_tried": tried,
+            "used_character_id": fb_cid, "used_asset": fb_rel,
+            "reason": f"asset 3D absent pour {cid} ({', '.join(tried)}) → repli explicite sur {fb_rel}",
+        }
+        used_char_id, used_ch = fb_cid, (fb_ch if fb_ch is not None else ch)
+
+    used_decal = used_ch.get("face_decal") if isinstance(used_ch.get("face_decal"), dict) else decal
     try:
-        contrast = float(decal.get("decal_contrast", 1.0))
+        contrast = float(used_decal.get("decal_contrast", 1.0))
     except (TypeError, ValueError):
         contrast = 1.0
     contrast = max(0.0, min(2.0, contrast))
-    uv_mapping = decal.get("uv_mapping") if decal.get("uv_mapping") in ("fit", "stretch", "cover") else "fit"
+    uv_mapping = used_decal.get("uv_mapping") if used_decal.get("uv_mapping") in ("fit", "stretch", "cover") else "fit"
     return {
         "ok": True, "scene_id": scene_id, "source": source,
         "character_id": cid, "face_id": fid,
-        "blend": blend, "face": face_png,
-        "decal_object": str(decal.get("object") or "FACE_DECAL"),
+        "asset_character_id": used_char_id,
+        "asset": asset_path, "asset_rel": asset_rel, "asset_field": asset_field,
+        "asset_format": asset_path.suffix.lstrip(".").lower(),
+        "asset_fallback": asset_fallback,
+        "blend": asset_path, "face": face_png,
+        "decal_object": str(used_decal.get("object") or "FACE_DECAL"),
         "uv_mapping": uv_mapping, "decal_contrast": contrast,
-        "rel": {"blend": ch.get("blend"), "face": face.get("file")},
+        **profile,
+        "rel": {"blend": asset_rel, "face": face.get("file")},
     }
 
 
@@ -760,12 +846,19 @@ def _run_blender_face(blender: str, resolved: dict, out_png: Path) -> dict:
         "--blend", str(resolved["blend"]), "--face", str(resolved["face"]), "--out", str(out_png),
         "--character", str(resolved["character_id"]), "--face-id", str(resolved["face_id"]),
         "--uv-mapping", str(resolved["uv_mapping"]), "--decal-contrast", str(resolved["decal_contrast"]),
-        "--decal-object", str(resolved["decal_object"]), "--width", str(RENDER_WIDTH), "--height", str(RENDER_HEIGHT),
+        "--decal-object", str(resolved["decal_object"]),
+        "--camera-preset", str(resolved.get("camera_preset") or "medium"),
+        "--anim", str(resolved.get("anim") or "none"),
+        "--width", str(RENDER_WIDTH), "--height", str(RENDER_HEIGHT),
         "--samples", str(samples),
     ]
     attempt = {"scene_id": resolved.get("scene_id"), "character_id": resolved["character_id"],
+               "asset_character_id": resolved.get("asset_character_id", resolved["character_id"]),
+               "asset_format": resolved.get("asset_format"), "asset": resolved.get("asset_rel"),
+               "asset_fallback": resolved.get("asset_fallback"),
                "face_id": resolved["face_id"], "uv_mapping": resolved["uv_mapping"],
-               "decal_contrast": resolved["decal_contrast"]}
+               "decal_contrast": resolved["decal_contrast"],
+               "camera_preset": resolved.get("camera_preset"), "anim": resolved.get("anim")}
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
@@ -970,7 +1063,8 @@ def _render_scene_png(scene: dict, index: int, count: int, out_png: Path, durati
     img.save(out_png, "PNG")
 
 
-def _render_video(storyboard: dict, audio: Path | None, music: Path | None, use_3d: bool = True) -> dict:
+def _render_video(storyboard: dict, audio: Path | None, music: Path | None, use_3d: bool = True,
+                  music_ducking: bool = True) -> dict:
     ffmpeg = _ffmpeg_path()
     ffprobe = _ffprobe_path()
     video = storyboard["video"]
@@ -995,9 +1089,10 @@ def _render_video(storyboard: dict, audio: Path | None, music: Path | None, use_
         if use_3d:
             ctx = _assets_3d_context()
         else:
-            ctx = {"errors": [], "characters": {}, "faces": {}, "bindings": {"default": None, "scenes": {}}}
+            ctx = {"errors": [], "characters": {}, "faces": {}, "bindings": {"default": None, "scenes": {}}, "asset_loader": {}}
         counts = {"blender": 0, "pillow": 0, "lavfi": 0}
         fallback_scenes: list[dict] = []
+        asset_fallbacks: list[dict] = []
         attempts: list[dict] = []
 
         cmd: list[str] = [ffmpeg, "-y", "-hide_banner", "-loglevel", "error"]
@@ -1022,11 +1117,17 @@ def _render_video(storyboard: dict, audio: Path | None, music: Path | None, use_
                     tried = {**res.get("attempt", {}), **{k: v for k, v in res.items() if v is not None}}
                     tried.pop("attempt", None)
                     attempts.append({k: tried.get(k) for k in (
-                        "scene_id", "character_id", "face_id", "ok", "fallback", "reason", "engine", "blender_version",
-                        "uv_mapping", "decal_contrast", "bright_contrast_input", "uv_scale", "uv_offset", "camera", "returncode")})
+                        "scene_id", "character_id", "asset_character_id", "asset", "asset_format", "face_id",
+                        "ok", "fallback", "reason", "engine", "blender_version",
+                        "uv_mapping", "decal_contrast", "bright_contrast_input", "uv_scale", "uv_offset",
+                        "camera", "camera_created", "camera_lens", "camera_location",
+                        "camera_preset", "anim", "anim_applied", "anim_frame", "anim_keyframes", "animated",
+                        "gltf_added_lighting", "returncode")})
                     if res.get("ok"):
                         rendered_3d = True
                         counts["blender"] += 1
+                        if resolved.get("asset_fallback"):
+                            asset_fallbacks.append(dict(resolved["asset_fallback"]))
                     else:
                         reason = str(res.get("reason") or f"échec Blender (rc={res.get('returncode')})")
                 if not rendered_3d:
@@ -1058,26 +1159,90 @@ def _render_video(storyboard: dict, audio: Path | None, music: Path | None, use_
         if music:
             cmd += ["-i", str(music)]
             audio_inputs.append((n + len(audio_inputs), 0.2 if audio else 0.6))
+        cmd_inputs = list(cmd)  # entrées (vidéo + audio) ; le filtre et les options de sortie sont ajoutés par tentative
 
-        fc = "".join(f"[{i}:v]" for i in range(n)) + f"concat=n={n}:v=1:a=0,fps=30,format=yuv420p[v]"
-        if len(audio_inputs) == 1:
-            idx, vol = audio_inputs[0]
-            fc += f";[{idx}:a]aresample=48000,volume={vol},apad[a]"
-        elif len(audio_inputs) == 2:
-            (i1, v1), (i2, v2) = audio_inputs
-            fc += f";[{i1}:a]aresample=48000,volume={v1}[a0];[{i2}:a]aresample=48000,volume={v2}[a1];[a0][a1]amix=inputs=2:duration=longest:dropout_transition=0,apad[a]"
+        # --- mix final : voix + musique ; ducking optionnel de la musique sous la voix (sidechaincompress).
+        #     Le ducking n'agit que dans le fichier de sortie : les pistes source ne sont jamais réécrites.
+        DUCK_PARAMS = {"threshold": 0.03, "ratio": 8, "attack": 15, "release": 350, "makeup": 1, "level_sc": 1}
+        has_voice, has_music = audio is not None, music is not None
+        duck_requested = bool(music_ducking) and has_voice and has_music
 
-        cmd += ["-filter_complex", fc, "-map", "[v]"]
-        if audio_inputs:
-            cmd += ["-map", "[a]"]
-        cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", "-r", "30",
-                "-t", f"{duration:.3f}"]
-        cmd += ["-c:a", "aac", "-b:a", "192k", "-ar", "48000"] if audio_inputs else ["-an"]
-        cmd += ["-movflags", "+faststart", str(out_file)]
+        def _audio_filter(duck: bool) -> str:
+            if len(audio_inputs) == 1:
+                idx, vol = audio_inputs[0]
+                return f";[{idx}:a]aresample=48000,volume={vol},apad[a]"
+            if len(audio_inputs) == 2:
+                (vi, vv), (mi, mv) = audio_inputs  # voix d'abord, musique ensuite (cf. construction des entrées)
+                if duck:
+                    return (
+                        f";[{vi}:a]aresample=48000,volume={vv},asplit=2[voice][duckkey]"
+                        f";[{mi}:a]aresample=48000,volume={mv}[musicbed]"
+                        f";[musicbed][duckkey]sidechaincompress=threshold={DUCK_PARAMS['threshold']}:ratio={DUCK_PARAMS['ratio']}"
+                        f":attack={DUCK_PARAMS['attack']}:release={DUCK_PARAMS['release']}:makeup={DUCK_PARAMS['makeup']}"
+                        f":level_sc={DUCK_PARAMS['level_sc']}[ducked]"
+                        f";[voice][ducked]amix=inputs=2:duration=longest:dropout_transition=0,apad[a]"
+                    )
+                return (
+                    f";[{vi}:a]aresample=48000,volume={vv}[a0]"
+                    f";[{mi}:a]aresample=48000,volume={mv}[a1]"
+                    f";[a0][a1]amix=inputs=2:duration=longest:dropout_transition=0,apad[a]"
+                )
+            return ""
 
-        r = _run(cmd, timeout=900)
-        if r.returncode != 0 or not out_file.is_file():
+        def _ffmpeg_cmd(duck: bool) -> list[str]:
+            fc = "".join(f"[{i}:v]" for i in range(n)) + f"concat=n={n}:v=1:a=0,fps=30,format=yuv420p[v]" + _audio_filter(duck)
+            full = cmd_inputs + ["-filter_complex", fc, "-map", "[v]"]
+            if audio_inputs:
+                full += ["-map", "[a]"]
+            full += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", "-r", "30",
+                     "-t", f"{duration:.3f}"]
+            full += ["-c:a", "aac", "-b:a", "192k", "-ar", "48000"] if audio_inputs else ["-an"]
+            full += ["-movflags", "+faststart", str(out_file)]
+            return full
+
+        duck_attempts = [True, False] if duck_requested else [False]
+        duck_applied = False
+        duck_fallback_reason = None
+        last_err = None
+        for k, want_duck in enumerate(duck_attempts):
+            r = _run(_ffmpeg_cmd(want_duck), timeout=900)
+            if r.returncode == 0 and out_file.is_file():
+                duck_applied = bool(want_duck and duck_requested)
+                break
+            last_err = r
+            if k + 1 < len(duck_attempts):
+                duck_fallback_reason = (f"ducking sidechaincompress en échec (rc={r.returncode}) : "
+                                        f"{(r.stderr or '')[-300:]}")[:500]
+                try:
+                    out_file.unlink(missing_ok=True)
+                except Exception:
+                    pass
+        if last_err is not None and not duck_applied and (r.returncode != 0 or not out_file.is_file()):
             raise RuntimeError(f"ffmpeg a échoué (rc={r.returncode}) : {(r.stderr or '')[-1500:]}")
+
+        duck_detail = None
+        if not duck_requested:
+            if not music_ducking:
+                duck_detail = "ducking désactivé (music_ducking=false)"
+            elif not has_music:
+                duck_detail = "aucune musique fournie"
+            elif not has_voice:
+                duck_detail = "aucune voix fournie (ducking sans objet)"
+        audio_mix = {
+            "voice": has_voice, "music": has_music,
+            "voice_volume": 1.0 if has_voice else None,
+            "music_volume": ((0.2 if has_voice else 0.6) if has_music else None),
+            "ducking": {
+                "requested": bool(music_ducking), "applicable": bool(has_voice and has_music),
+                "applied": bool(duck_applied),
+                "filter": "sidechaincompress" if duck_applied else None,
+                "params": DUCK_PARAMS if duck_applied else None,
+                "detail": duck_detail,
+                "fallback_reason": duck_fallback_reason,
+            },
+            "output_only": True,
+            "sources_modified": False,
+        }
 
         p = _run([ffprobe, "-v", "error", "-show_streams", "-show_format", "-of", "json", str(out_file)], timeout=60)
         if p.returncode != 0:
@@ -1124,8 +1289,11 @@ def _render_video(storyboard: dict, audio: Path | None, music: Path | None, use_
                 "scenes_fallback": len(fallback_scenes),
                 "fallback_reason": fallback_reason,
                 "fallback_scenes": fallback_scenes,
+                "scenes_fallback_asset": len(asset_fallbacks),
+                "asset_fallbacks": asset_fallbacks,
                 "attempts": attempts,
             },
+            "audio_mix": audio_mix,
             "rendered_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }
     finally:
@@ -1221,6 +1389,7 @@ class Handler(BaseHTTPRequestHandler):
                     "scene_bindings": SCENE_BINDINGS.is_file(),
                     "samples": os.environ.get("STUDIO_BLENDER_SAMPLES", "16"),
                 },
+                "audio_mix": {"music_ducking_default": True, "music_ducking_filter": "sidechaincompress"},
                 "voice_alignment_contract": VOICE_ALIGNMENT_CONTRACT,
                 "mode_transcription": "faster-whisper" if (faster and os.environ.get("STUDIO_WHISPER_MODEL", "").strip()) else "demo",
             })
@@ -1380,8 +1549,11 @@ class Handler(BaseHTTPRequestHandler):
         use_3d = payload.get("use_3d", True)
         if not isinstance(use_3d, bool):
             raise ValueError("use_3d doit être un booléen")
+        music_ducking = payload.get("music_ducking", True)
+        if not isinstance(music_ducking, bool):
+            raise ValueError("music_ducking doit être un booléen")
         with _RENDER_LOCK:
-            result = _render_video(storyboard, audio, music, use_3d=use_3d)
+            result = _render_video(storyboard, audio, music, use_3d=use_3d, music_ducking=music_ducking)
         result["validation"] = validation
         result["assets_3d"] = _validate_assets_3d(storyboard)
         result["audio_used"] = bool(audio)

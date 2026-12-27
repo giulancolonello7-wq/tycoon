@@ -123,6 +123,10 @@
         <button id="btnRender" disabled>Lancer le rendu</button>
         <span class="pill" id="renderBadge" style="display:none"></span>
       </div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);font-weight:normal;margin-top:8px">
+        <input type="checkbox" id="musicDucking" checked>
+        Ducker la musique sous la voix (mix final FFmpeg uniquement — les fichiers source ne sont jamais modifiés)
+      </label>
       <div class="status" id="renderStatus"></div>
     </div>
   </section>
@@ -276,7 +280,23 @@
     if (b.scenes_fallback) {
       for (const f of (b.fallback_scenes || []).slice(0, 5)) lines.push(`  ↳ repli ${f.scene_id} : ${f.reason}`);
     }
+    if (b.scenes_fallback_asset) {
+      for (const f of (b.asset_fallbacks || []).slice(0, 5)) lines.push(`  ↳ repli d'asset ${f.scene_id || ""} : ${f.reason || f.used_asset}`);
+    }
     return lines.join("\n");
+  }
+  function audioMixSummary(d) {
+    const m = d && d.audio_mix;
+    if (!m) return "";
+    const k = m.ducking || {};
+    if (!m.music) return m.voice ? "Mix audio : voix seule (pas de musique à ducker)." : "";
+    if (!m.voice) return `Mix audio : musique seule (volume ${m.music_volume}).`;
+    if (k.applied) {
+      const p = k.params || {};
+      return `Mix audio : voix + musique (volume ${m.music_volume}) — ducking sidechaincompress appliqué à la musique (seuil ${p.threshold}, ratio ${p.ratio}:1, release ${p.release} ms), fichier de sortie uniquement.`;
+    }
+    if (k.requested) return `Mix audio : voix + musique sans ducking` + (k.fallback_reason ? ` — repli : ${k.fallback_reason}` : k.detail ? ` (${k.detail})` : ".");
+    return `Mix audio : voix + musique sans ducking (${k.detail || "désactivé"}).`;
   }
 
   // ---------- transcription
@@ -450,16 +470,17 @@
     setBadge("renderBadge", "rendu en cours…", "info");
     setStatus("renderStatus", "Validation du storyboard puis rendu FFmpeg 1080×1920 (cela peut prendre quelques secondes)…");
     try {
-      const payload = { storyboard: state.storyboard, audio_upload_id: state.audio && state.audio.upload_id, music_upload_id: state.music && state.music.upload_id };
+      const payload = { storyboard: state.storyboard, audio_upload_id: state.audio && state.audio.upload_id, music_upload_id: state.music && state.music.upload_id, music_ducking: $("musicDucking").checked };
       const data = await api("/api/render", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       showRender(data);
       const b3 = blender3dSummary(data);
+      const am = audioMixSummary(data);
       if (data.ok) {
         setBadge("renderBadge", "rendu vérifié", "ok");
-        setStatus("renderStatus", `Rendu terminé et vérifié par ffprobe (${data.renderer}).` + (b3 ? "\n" + b3 : ""), "ok");
+        setStatus("renderStatus", `Rendu terminé et vérifié par ffprobe (${data.renderer}).` + (b3 ? "\n" + b3 : "") + (am ? "\n" + am : ""), "ok");
       } else {
         setBadge("renderBadge", "vérification incomplète", "warn");
-        setStatus("renderStatus", "Le fichier est produit mais au moins un contrôle ffprobe a échoué — voir les badges." + (b3 ? "\n" + b3 : ""), "warn");
+        setStatus("renderStatus", "Le fichier est produit mais au moins un contrôle ffprobe a échoué — voir les badges." + (b3 ? "\n" + b3 : "") + (am ? "\n" + am : ""), "warn");
       }
       const a3 = assets3dSummary(data);
       if (a3) $("renderStatus").textContent += "\n" + a3;

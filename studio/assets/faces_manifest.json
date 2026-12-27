@@ -1,10 +1,43 @@
 {
   "manifest": "faces_manifest",
   "version": "1.0.0",
-  "description": "Visages-décalques PNG RGBA applicables sur l'objet FACE_DECAL d'un personnage. Chemins relatifs à la racine du studio. Les entrées placeholder=true sont des décalques de démonstration à remplacer.",
+  "description": "Visages-décalques PNG RGBA applicables sur l'objet FACE_DECAL d'un personnage. Chemins relatifs à la racine du studio. Le mapping RGBA complet (rgba_mapping + rgba par visage) décrit les canaux, la profondeur, le type de couleur PNG et l'alpha. Les entrées placeholder=true sont des décalques de démonstration à remplacer.",
   "assets_root": "assets/faces",
   "format": "PNG",
   "color_mode": "RGBA",
+  "rgba_mapping": {
+    "format": "PNG",
+    "color_type": 6,
+    "color_type_meaning": "truecolour + alpha (RGBA)",
+    "channels": [
+      "R",
+      "G",
+      "B",
+      "A"
+    ],
+    "bit_depth": 8,
+    "bits_per_pixel": 32,
+    "alpha_mode": "straight",
+    "alpha_usage": "A=0 laisse voir le matériau du personnage sous le décalque ; A>0 applique la couleur RGB du visage (pas de prémultiplication).",
+    "by_character": {
+      "voxel_hero": {
+        "default_face_id": "neutral",
+        "faces": [
+          "neutral",
+          "happy",
+          "surprised"
+        ]
+      },
+      "voxel_scout": {
+        "default_face_id": "happy",
+        "faces": [
+          "neutral",
+          "happy",
+          "surprised"
+        ]
+      }
+    }
+  },
   "faces": [
     {
       "id": "neutral",
@@ -13,6 +46,14 @@
       "file": "assets/faces/neutral.png",
       "format": "PNG",
       "mode": "RGBA",
+      "rgba": {
+        "width": 512,
+        "height": 512,
+        "channels": "RGBA",
+        "bit_depth": 8,
+        "color_type": 6,
+        "alpha_mode": "straight"
+      },
       "placeholder": true,
       "size_bytes": 5101,
       "sha256": "473adf11f37df94c9e72175f9c12ceb2a981237357c3a5bca3024e9dad3dbab2",
@@ -28,6 +69,14 @@
       "file": "assets/faces/happy.png",
       "format": "PNG",
       "mode": "RGBA",
+      "rgba": {
+        "width": 512,
+        "height": 512,
+        "channels": "RGBA",
+        "bit_depth": 8,
+        "color_type": 6,
+        "alpha_mode": "straight"
+      },
       "placeholder": true,
       "size_bytes": 5488,
       "sha256": "bce9e8a88b996b917dd862572cd77f1d227b7f91ca09e9c171a32b5cb3317d58",
@@ -43,6 +92,14 @@
       "file": "assets/faces/surprised.png",
       "format": "PNG",
       "mode": "RGBA",
+      "rgba": {
+        "width": 512,
+        "height": 512,
+        "channels": "RGBA",
+        "bit_depth": 8,
+        "color_type": 6,
+        "alpha_mode": "straight"
+      },
       "placeholder": true,
       "size_bytes": 5794,
       "sha256": "236601ef01dbde51d0ea1aa748f023c3379dafb74a4bf63f2931662e6ba9899f",
