@@ -1,0 +1,161 @@
+{
+  "schema_version": "1.0.0",
+  "video_duration_seconds": 15,
+  "voice_track": {
+    "file": "media/voice-original.wav",
+    "duration_seconds": 15,
+    "content_modified": false
+  },
+  "music_track": {
+    "file": "media/music-background.mp3",
+    "duration_seconds": 32.4,
+    "role": "background",
+    "processing": "none"
+  },
+  "segments": [
+    {
+      "id": "seg-001",
+      "start_seconds": 0.35,
+      "end_seconds": 3.58,
+      "transcript": "Aujourd’hui, je découvre une base secrète dans Roblox.",
+      "visual_action": "Le personnage ouvre une porte dissimulée et révèle une base lumineuse.",
+      "camera": "Plan moyen face au personnage, puis travelling avant vers l’entrée.",
+      "animation": "Ouverture rapide de la porte, légère montée d’échelle sur la révélation.",
+      "on_screen_text": [
+        {
+          "text": "UNE BASE SECRÈTE !",
+          "start_seconds": 0.72,
+          "end_seconds": 3.55,
+          "style": "Sous-titre centré, blanc gras avec contour noir ; SECRÈTE en jaune."
+        }
+      ],
+      "sfx": [
+        {
+          "name": "door_reveal_whoosh",
+          "start_seconds": 2.82,
+          "end_seconds": 3.35
+        }
+      ]
+    },
+    {
+      "id": "seg-002",
+      "start_seconds": 4.15,
+      "end_seconds": 6.85,
+      "transcript": "Mais le compte à rebours vient de commencer !",
+      "visual_action": "Un compte à rebours apparaît au-dessus de la base ; le personnage se retourne brusquement.",
+      "camera": "Coupe franche vers un gros plan du compte à rebours, puis retour personnage.",
+      "animation": "Chiffres qui claquent à l’écran avec un bref rebond sur le mot commencer.",
+      "on_screen_text": [
+        {
+          "text": "LE COMPTE À REBOURS COMMENCE !",
+          "start_seconds": 4.18,
+          "end_seconds": 6.82,
+          "style": "Bandeau jaune et noir, mots clés en capitales, centré."
+        }
+      ],
+      "sfx": [
+        {
+          "name": "countdown_beep",
+          "start_seconds": 5.08,
+          "end_seconds": 5.35
+        },
+        {
+          "name": "countdown_impact",
+          "start_seconds": 6.12,
+          "end_seconds": 6.48
+        }
+      ]
+    },
+    {
+      "id": "seg-003",
+      "start_seconds": 7.22,
+      "end_seconds": 10.28,
+      "transcript": "Il me reste dix secondes pour trouver la sortie !",
+      "visual_action": "Le personnage court dans le couloir et repère une sortie au loin.",
+      "camera": "Travelling latéral dynamique, puis zoom progressif vers la porte de sortie.",
+      "animation": "Course rapide, léger shake à l’emphase, porte qui s’illumine à la fin de la phrase.",
+      "on_screen_text": [
+        {
+          "text": "DIX SECONDES POUR SORTIR !",
+          "start_seconds": 7.92,
+          "end_seconds": 10.25,
+          "style": "Sous-titre centré blanc/jaune, contour noir épais, apparition mot par mot."
+        }
+      ],
+      "sfx": [
+        {
+          "name": "running_steps",
+          "start_seconds": 7.55,
+          "end_seconds": 9.65
+        },
+        {
+          "name": "exit_reveal_ping",
+          "start_seconds": 9.68,
+          "end_seconds": 10.12
+        }
+      ]
+    }
+  ],
+  "words": [
+    { "id": "w001", "segment_id": "seg-001", "start_seconds": 0.35, "end_seconds": 0.85, "text": "Aujourd’hui," },
+    { "id": "w002", "segment_id": "seg-001", "start_seconds": 0.88, "end_seconds": 1.02, "text": "je" },
+    { "id": "w003", "segment_id": "seg-001", "start_seconds": 1.04, "end_seconds": 1.62, "text": "découvre" },
+    { "id": "w004", "segment_id": "seg-001", "start_seconds": 1.65, "end_seconds": 1.82, "text": "une" },
+    { "id": "w005", "segment_id": "seg-001", "start_seconds": 1.84, "end_seconds": 2.17, "text": "base" },
+    { "id": "w006", "segment_id": "seg-001", "start_seconds": 2.20, "end_seconds": 2.72, "text": "secrète" },
+    { "id": "w007", "segment_id": "seg-001", "start_seconds": 2.75, "end_seconds": 2.95, "text": "dans" },
+    { "id": "w008", "segment_id": "seg-001", "start_seconds": 2.98, "end_seconds": 3.58, "text": "Roblox." },
+    { "id": "w009", "segment_id": "seg-002", "start_seconds": 4.15, "end_seconds": 4.42, "text": "Mais" },
+    { "id": "w010", "segment_id": "seg-002", "start_seconds": 4.44, "end_seconds": 4.56, "text": "le" },
+    { "id": "w011", "segment_id": "seg-002", "start_seconds": 4.58, "end_seconds": 4.95, "text": "compte" },
+    { "id": "w012", "segment_id": "seg-002", "start_seconds": 4.98, "end_seconds": 5.08, "text": "à" },
+    { "id": "w013", "segment_id": "seg-002", "start_seconds": 5.10, "end_seconds": 5.58, "text": "rebours" },
+    { "id": "w014", "segment_id": "seg-002", "start_seconds": 5.62, "end_seconds": 5.88, "text": "vient" },
+    { "id": "w015", "segment_id": "seg-002", "start_seconds": 5.90, "end_seconds": 6.02, "text": "de" },
+    { "id": "w016", "segment_id": "seg-002", "start_seconds": 6.05, "end_seconds": 6.85, "text": "commencer!" },
+    { "id": "w017", "segment_id": "seg-003", "start_seconds": 7.22, "end_seconds": 7.38, "text": "Il" },
+    { "id": "w018", "segment_id": "seg-003", "start_seconds": 7.40, "end_seconds": 7.54, "text": "me" },
+    { "id": "w019", "segment_id": "seg-003", "start_seconds": 7.56, "end_seconds": 7.94, "text": "reste" },
+    { "id": "w020", "segment_id": "seg-003", "start_seconds": 7.96, "end_seconds": 8.18, "text": "dix" },
+    { "id": "w021", "segment_id": "seg-003", "start_seconds": 8.20, "end_seconds": 8.77, "text": "secondes" },
+    { "id": "w022", "segment_id": "seg-003", "start_seconds": 8.80, "end_seconds": 9.02, "text": "pour" },
+    { "id": "w023", "segment_id": "seg-003", "start_seconds": 9.05, "end_seconds": 9.52, "text": "trouver" },
+    { "id": "w024", "segment_id": "seg-003", "start_seconds": 9.55, "end_seconds": 9.66, "text": "la" },
+    { "id": "w025", "segment_id": "seg-003", "start_seconds": 9.69, "end_seconds": 10.28, "text": "sortie!" }
+  ],
+  "silences": [
+    { "id": "sil-001", "start_seconds": 0, "end_seconds": 0.35, "kind": "leading" },
+    { "id": "sil-002", "start_seconds": 3.58, "end_seconds": 4.15, "kind": "natural_pause" },
+    { "id": "sil-003", "start_seconds": 6.85, "end_seconds": 7.22, "kind": "breath" },
+    { "id": "sil-004", "start_seconds": 10.28, "end_seconds": 15, "kind": "trailing" }
+  ],
+  "cues": [
+    {
+      "id": "cue-001",
+      "type": "emphasis",
+      "start_seconds": 2.20,
+      "end_seconds": 2.72,
+      "label": "Emphase vocale sur « secrète »",
+      "intensity": 0.82,
+      "word_ids": ["w006"]
+    },
+    {
+      "id": "cue-002",
+      "type": "subtitle_emphasis",
+      "start_seconds": 7.96,
+      "end_seconds": 8.77,
+      "label": "Mettre « dix secondes » en évidence",
+      "intensity": 0.95,
+      "word_ids": ["w020", "w021"]
+    },
+    {
+      "id": "cue-003",
+      "type": "scene_change",
+      "start_seconds": 7.22,
+      "end_seconds": 7.42,
+      "label": "Coupe vers la scène de fuite au début de la nouvelle phrase",
+      "intensity": 0.7,
+      "word_ids": ["w017", "w018"]
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/voice-alignment.schema.json",
+  "title": "Voice timeline alignment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "video_duration_seconds",
+    "voice_track",
+    "music_track",
+    "segments",
+    "words",
+    "silences",
+    "cues"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "video_duration_seconds": { "type": "number", "exclusiveMinimum": 0 },
+    "voice_track": { "$ref": "#/$defs/voiceTrack" },
+    "music_track": { "$ref": "#/$defs/musicTrack" },
+    "segments": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/segment" }
+    },
+    "words": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/word" }
+    },
+    "silences": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/silence" }
+    },
+    "cues": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/cue" }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1 },
+    "time": { "type": "number", "minimum": 0 },
+    "interval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start_seconds", "end_seconds"],
+      "properties": {
+        "start_seconds": { "$ref": "#/$defs/time" },
+        "end_seconds": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "voiceTrack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "duration_seconds", "content_modified"],
+      "properties": {
+        "file": { "$ref": "#/$defs/nonEmptyString" },
+        "duration_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+        "content_modified": { "const": false }
+      }
+    },
+    "musicTrack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "duration_seconds", "role", "processing"],
+      "properties": {
+        "file": { "$ref": "#/$defs/nonEmptyString" },
+        "duration_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+        "role": { "const": "background" },
+        "processing": { "const": "none" }
+      }
+    },
+    "screenText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "start_seconds", "end_seconds", "style"],
+      "properties": {
+        "text": { "$ref": "#/$defs/nonEmptyString" },
+        "start_seconds": { "$ref": "#/$defs/time" },
+        "end_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "style": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "sfx": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "start_seconds", "end_seconds"],
+      "properties": {
+        "name": { "$ref": "#/$defs/nonEmptyString" },
+        "file": { "$ref": "#/$defs/nonEmptyString" },
+        "start_seconds": { "$ref": "#/$defs/time" },
+        "end_seconds": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "start_seconds",
+        "end_seconds",
+        "transcript",
+        "visual_action",
+        "camera",
+        "animation",
+        "on_screen_text",
+        "sfx"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmptyString" },
+        "start_seconds": { "$ref": "#/$defs/time" },
+        "end_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "transcript": { "$ref": "#/$defs/nonEmptyString" },
+        "visual_action": { "$ref": "#/$defs/nonEmptyString" },
+        "camera": { "$ref": "#/$defs/nonEmptyString" },
+        "animation": { "$ref": "#/$defs/nonEmptyString" },
+        "on_screen_text": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/screenText" }
+        },
+        "sfx": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/sfx" }
+        }
+      }
+    },
+    "word": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "segment_id", "start_seconds", "end_seconds", "text"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmptyString" },
+        "segment_id": { "$ref": "#/$defs/nonEmptyString" },
+        "start_seconds": { "$ref": "#/$defs/time" },
+        "end_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "text": { "$ref": "#/$defs/nonEmptyString" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "silence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "start_seconds", "end_seconds", "kind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmptyString" },
+        "start_seconds": { "$ref": "#/$defs/time" },
+        "end_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "kind": { "enum": ["leading", "natural_pause", "breath", "trailing"] }
+      }
+    },
+    "cue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "start_seconds", "end_seconds", "label", "intensity", "word_ids"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmptyString" },
+        "type": {
+          "enum": ["emphasis", "delivery", "pause", "subtitle_emphasis", "scene_change"]
+        },
+        "start_seconds": { "$ref": "#/$defs/time" },
+        "end_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "label": { "$ref": "#/$defs/nonEmptyString" },
+        "intensity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "word_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/nonEmptyString" }
+        }
+      }
+    }
+  }
+}
