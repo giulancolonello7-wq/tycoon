@@ -59,6 +59,16 @@ VOICE_ALIGNMENT_SCHEMA = VOICE_SKILL_DIR / "schemas" / "voice-alignment.schema.j
 VOICE_ALIGNMENT_VALIDATOR = VOICE_SKILL_DIR / "scripts" / "validate-voice-alignment.mjs"
 VOICE_ALIGNMENT_CONTRACT = "voice-timeline-align@1.0.0"
 MIN_SILENCE_SECONDS = 0.2
+# --- intégration 3D (manifests + décalque de visage Blender headless, avec repli explicite)
+ASSETS_DIR = ROOT / "assets"
+CHARACTERS_MANIFEST = ASSETS_DIR / "characters_manifest.json"
+FACES_MANIFEST = ASSETS_DIR / "faces_manifest.json"
+SCENE_BINDINGS = ASSETS_DIR / "scene_bindings.json"
+ASSETS_3D_VALIDATOR = ROOT / "scripts" / "validate-3d-assets.mjs"
+BLENDER_FACE_SCRIPT = ROOT / "scripts" / "blender_apply_face.py"
+BLENDER_CANDIDATES = ("/Applications/Blender.app/Contents/MacOS/Blender",)
+BLENDER_RESULT_PREFIX = "STUDIO_BLENDER_RESULT "
+RENDER_WIDTH, RENDER_HEIGHT = 1080, 1920
 
 HOST = os.environ.get("STUDIO_HOST", "127.0.0.1")
 PORT = int(os.environ.get("STUDIO_PORT", "8000"))
@@ -642,6 +652,183 @@ def _build_storyboard(payload: dict) -> dict:
     return storyboard
 
 
+# --------------------------------------------------------------------------- intégration 3D (manifests)
+def _blender_path() -> str | None:
+    """Blender headless : STUDIO_BLENDER, emplacements usuels, puis PATH. Aucun téléchargement."""
+    override = os.environ.get("STUDIO_BLENDER", "").strip()
+    if override:
+        return override if Path(override).is_file() else None
+    for cand in BLENDER_CANDIDATES:
+        if Path(cand).is_file():
+            return cand
+    return shutil.which("blender")
+
+
+def _assets_3d_context() -> dict:
+    """Recharge les manifests 3D (petits fichiers) : personnages, visages, liaisons de scènes."""
+    ctx: dict = {"characters": {}, "faces": {}, "bindings": {"default": None, "scenes": {}}, "errors": []}
+    try:
+        characters = json.loads(CHARACTERS_MANIFEST.read_text(encoding="utf-8")).get("characters") or []
+        faces = json.loads(FACES_MANIFEST.read_text(encoding="utf-8")).get("faces") or []
+        bindings = json.loads(SCENE_BINDINGS.read_text(encoding="utf-8"))
+    except FileNotFoundError as exc:
+        ctx["errors"].append(f"manifest 3D manquant : {exc.filename}")
+        return ctx
+    except Exception as exc:
+        ctx["errors"].append(f"manifest 3D illisible : {exc}")
+        return ctx
+    for ch in characters:
+        if isinstance(ch, dict) and isinstance(ch.get("id"), str):
+            ctx["characters"][ch["id"]] = ch
+    for face in faces:
+        if isinstance(face, dict) and isinstance(face.get("id"), str):
+            ctx["faces"][face["id"]] = face
+    for ref in bindings.get("scenes") or []:
+        if isinstance(ref, dict) and isinstance(ref.get("scene_id"), str):
+            ctx["bindings"]["scenes"][ref["scene_id"]] = ref
+    if isinstance(bindings.get("default"), dict):
+        ctx["bindings"]["default"] = bindings["default"]
+    return ctx
+
+
+def _safe_asset(rel: object, root: Path) -> Path | None:
+    """Chemin asset confiné sous assets/ (relatif au studio), sinon None."""
+    if not isinstance(rel, str) or not rel or rel.startswith("/") or "\\" in rel:
+        return None
+    candidate = (ROOT / rel).resolve()
+    try:
+        candidate.relative_to(ASSETS_DIR.resolve())
+    except ValueError:
+        return None
+    if not rel.startswith(root.name + "/") and not rel.startswith(f"assets/{root.name}/"):
+        return None
+    return candidate
+
+
+def _resolve_scene_3d(ctx: dict, scene_id: object) -> dict:
+    """Résout character_id + face_id d'une scène (liaison explicite, sinon `default`) et ses chemins assets."""
+    ref, source = None, None
+    if isinstance(scene_id, str) and scene_id in ctx["bindings"]["scenes"]:
+        ref, source = ctx["bindings"]["scenes"][scene_id], "scene"
+    elif ctx["bindings"]["default"]:
+        ref, source = ctx["bindings"]["default"], "default"
+    if not ref:
+        return {"ok": False, "scene_id": scene_id, "reason": "aucune référence character_id/face_id (scene_bindings)"}
+    cid, fid = ref.get("character_id"), ref.get("face_id")
+    ch = ctx["characters"].get(cid) if isinstance(cid, str) else None
+    face = ctx["faces"].get(fid) if isinstance(fid, str) else None
+    if ch is None:
+        return {"ok": False, "scene_id": scene_id, "character_id": cid, "face_id": fid,
+                "reason": f"character_id inconnu dans characters_manifest : {cid}"}
+    if face is None:
+        return {"ok": False, "scene_id": scene_id, "character_id": cid, "face_id": fid,
+                "reason": f"face_id inconnu dans faces_manifest : {fid}"}
+    if face.get("mode") != "RGBA":
+        return {"ok": False, "scene_id": scene_id, "character_id": cid, "face_id": fid,
+                "reason": f"visage {fid} non RGBA (mode={face.get('mode')!r})"}
+    blend = _safe_asset(ch.get("blend"), ASSETS_DIR / "characters")
+    face_png = _safe_asset(face.get("file"), ASSETS_DIR / "faces")
+    if blend is None or not blend.is_file():
+        return {"ok": False, "scene_id": scene_id, "character_id": cid, "face_id": fid,
+                "reason": f"asset .blend manquant ou hors assets/characters : {ch.get('blend')}"}
+    if face_png is None or not face_png.is_file():
+        return {"ok": False, "scene_id": scene_id, "character_id": cid, "face_id": fid,
+                "reason": f"asset PNG manquant ou hors assets/faces : {face.get('file')}"}
+    decal = ch.get("face_decal") if isinstance(ch.get("face_decal"), dict) else {}
+    try:
+        contrast = float(decal.get("decal_contrast", 1.0))
+    except (TypeError, ValueError):
+        contrast = 1.0
+    contrast = max(0.0, min(2.0, contrast))
+    uv_mapping = decal.get("uv_mapping") if decal.get("uv_mapping") in ("fit", "stretch", "cover") else "fit"
+    return {
+        "ok": True, "scene_id": scene_id, "source": source,
+        "character_id": cid, "face_id": fid,
+        "blend": blend, "face": face_png,
+        "decal_object": str(decal.get("object") or "FACE_DECAL"),
+        "uv_mapping": uv_mapping, "decal_contrast": contrast,
+        "rel": {"blend": ch.get("blend"), "face": face.get("file")},
+    }
+
+
+def _run_blender_face(blender: str, resolved: dict, out_png: Path) -> dict:
+    """Lance scripts/blender_apply_face.py en headless pour une scène. Ne lève jamais : repli explicite."""
+    samples = os.environ.get("STUDIO_BLENDER_SAMPLES", "16")
+    timeout = int(os.environ.get("STUDIO_BLENDER_TIMEOUT", "240"))
+    cmd = [
+        blender, "-b", "--factory-startup", "--python-exit-code", "3", "--python", str(BLENDER_FACE_SCRIPT), "--",
+        "--blend", str(resolved["blend"]), "--face", str(resolved["face"]), "--out", str(out_png),
+        "--character", str(resolved["character_id"]), "--face-id", str(resolved["face_id"]),
+        "--uv-mapping", str(resolved["uv_mapping"]), "--decal-contrast", str(resolved["decal_contrast"]),
+        "--decal-object", str(resolved["decal_object"]), "--width", str(RENDER_WIDTH), "--height", str(RENDER_HEIGHT),
+        "--samples", str(samples),
+    ]
+    attempt = {"scene_id": resolved.get("scene_id"), "character_id": resolved["character_id"],
+               "face_id": resolved["face_id"], "uv_mapping": resolved["uv_mapping"],
+               "decal_contrast": resolved["decal_contrast"]}
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "fallback": True, "reason": f"délai Blender dépassé ({timeout} s)", "attempt": attempt}
+    except Exception as exc:
+        return {"ok": False, "fallback": True, "reason": f"lancement Blender impossible : {exc}", "attempt": attempt}
+    payload = None
+    for line in (r.stdout or "").splitlines():
+        if line.startswith(BLENDER_RESULT_PREFIX):
+            try:
+                payload = json.loads(line[len(BLENDER_RESULT_PREFIX):])
+            except Exception:
+                payload = None
+    if payload is None:
+        tail = ((r.stderr or "") + "\n" + (r.stdout or "")).strip()[-400:]
+        reason = f"sortie Blender sans résultat JSON (rc={r.returncode})"
+        if tail:
+            reason += f" : {tail}"
+        return {"ok": False, "fallback": True, "reason": reason, "attempt": attempt, "returncode": r.returncode}
+    ok = bool(payload.get("ok")) and r.returncode == 0 and out_png.is_file() and out_png.stat().st_size > 0
+    payload.setdefault("scene_id", resolved.get("scene_id"))
+    payload["attempt"] = attempt
+    payload["returncode"] = r.returncode
+    payload["ok"] = ok
+    payload["fallback"] = not ok
+    if not ok and not payload.get("reason"):
+        payload["reason"] = f"échec Blender (rc={r.returncode})"
+    return payload
+
+
+def _validate_assets_3d(storyboard: dict | None = None) -> dict:
+    """Exécute scripts/validate-3d-assets.mjs (manifests + scènes du storyboard) et résume le résultat."""
+    if not _tool(NODE) or not ASSETS_3D_VALIDATOR.is_file():
+        return {"ran": False, "ok": None, "output": "node ou validateur 3D introuvable — manifests non vérifiés par script"}
+    tmp = None
+    cmd = [NODE, str(ASSETS_3D_VALIDATOR), "--json"]
+    if storyboard is not None:
+        tmp = TMP_DIR / f"assets3d-{uuid.uuid4().hex[:8]}.json"
+        tmp.write_text(json.dumps(storyboard, ensure_ascii=False), encoding="utf-8")
+        cmd += ["--storyboard", str(tmp)]
+    try:
+        r = _run(cmd, timeout=60)
+        summary = None
+        try:
+            summary = json.loads(r.stdout)
+        except Exception:
+            summary = None
+        out = {"ran": True, "ok": r.returncode == 0}
+        if summary:
+            out.update({
+                "counts": summary.get("counts"), "errors": summary.get("errors") or [],
+                "warnings": summary.get("warnings") or [], "resolved": summary.get("resolved") or [],
+            })
+        else:
+            out["output"] = ((r.stdout or "") + (r.stderr or "")).strip()[:2000]
+        return out
+    except Exception as exc:  # pragma: no cover
+        return {"ran": True, "ok": False, "output": f"échec exécution validateur 3D : {exc}"}
+    finally:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
+
+
 # --------------------------------------------------------------------------- render
 def _ffmpeg_path() -> str:
     p = os.environ.get("FFMPEG") or shutil.which("ffmpeg")
@@ -783,7 +970,7 @@ def _render_scene_png(scene: dict, index: int, count: int, out_png: Path, durati
     img.save(out_png, "PNG")
 
 
-def _render_video(storyboard: dict, audio: Path | None, music: Path | None) -> dict:
+def _render_video(storyboard: dict, audio: Path | None, music: Path | None, use_3d: bool = True) -> dict:
     ffmpeg = _ffmpeg_path()
     ffprobe = _ffprobe_path()
     video = storyboard["video"]
@@ -793,6 +980,7 @@ def _render_video(storyboard: dict, audio: Path | None, music: Path | None) -> d
     work = TMP_DIR / f"render-{stamp}"
     work.mkdir(parents=True, exist_ok=True)
     scenes = storyboard["scenes"]
+    n = len(scenes)
 
     try:
         use_pil = False
@@ -802,24 +990,67 @@ def _render_video(storyboard: dict, audio: Path | None, music: Path | None) -> d
         except Exception:
             use_pil = False
 
-        cmd: list[str] = [ffmpeg, "-y", "-hide_banner", "-loglevel", "error"]
-        if use_pil:
-            for i, scene in enumerate(scenes):
-                start_s = int(scene["start"][:2]) * 60 + int(scene["start"][3:5]) + int(scene["start"][6:9]) / 1000
-                end_s = int(scene["end"][:2]) * 60 + int(scene["end"][3:5]) + int(scene["end"][6:9]) / 1000
-                seg_dur = max(0.05, end_s - start_s)
-                png = work / f"scene-{i:02d}.png"
-                _render_scene_png(scene, i, len(scenes), png, seg_dur)
-                cmd += ["-loop", "1", "-framerate", "30", "-t", f"{seg_dur:.3f}", "-i", str(png)]
+        # --- 3D : décalque de visage Blender par scène ; sinon REPLI EXPLICITE vers le rendu actuel
+        blender = _blender_path() if use_3d else None
+        if use_3d:
+            ctx = _assets_3d_context()
         else:
-            for i, scene in enumerate(scenes):
-                start_s = int(scene["start"][:2]) * 60 + int(scene["start"][3:5]) + int(scene["start"][6:9]) / 1000
-                end_s = int(scene["end"][:2]) * 60 + int(scene["end"][3:5]) + int(scene["end"][6:9]) / 1000
-                seg_dur = max(0.05, end_s - start_s)
+            ctx = {"errors": [], "characters": {}, "faces": {}, "bindings": {"default": None, "scenes": {}}}
+        counts = {"blender": 0, "pillow": 0, "lavfi": 0}
+        fallback_scenes: list[dict] = []
+        attempts: list[dict] = []
+
+        cmd: list[str] = [ffmpeg, "-y", "-hide_banner", "-loglevel", "error"]
+        for i, scene in enumerate(scenes):
+            start_s = int(scene["start"][:2]) * 60 + int(scene["start"][3:5]) + int(scene["start"][6:9]) / 1000
+            end_s = int(scene["end"][:2]) * 60 + int(scene["end"][3:5]) + int(scene["end"][6:9]) / 1000
+            seg_dur = max(0.05, end_s - start_s)
+            scene_id = scene.get("id", f"scene-{i + 1}")
+            png = work / f"scene-{i:02d}.png"
+            rendered_3d = False
+            reason = None
+            if use_3d:
+                resolved = _resolve_scene_3d(ctx, scene_id)
+                if not resolved.get("ok"):
+                    reason = str(resolved.get("reason") or "référence 3D non résolue")
+                    if ctx.get("errors"):
+                        reason += f" ({'; '.join(ctx['errors'])})"
+                elif not blender:
+                    reason = "Blender introuvable (STUDIO_BLENDER, /Applications/Blender.app ou PATH)"
+                else:
+                    res = _run_blender_face(blender, resolved, png)
+                    tried = {**res.get("attempt", {}), **{k: v for k, v in res.items() if v is not None}}
+                    tried.pop("attempt", None)
+                    attempts.append({k: tried.get(k) for k in (
+                        "scene_id", "character_id", "face_id", "ok", "fallback", "reason", "engine", "blender_version",
+                        "uv_mapping", "decal_contrast", "bright_contrast_input", "uv_scale", "uv_offset", "camera", "returncode")})
+                    if res.get("ok"):
+                        rendered_3d = True
+                        counts["blender"] += 1
+                    else:
+                        reason = str(res.get("reason") or f"échec Blender (rc={res.get('returncode')})")
+                if not rendered_3d:
+                    fallback_scenes.append({"scene_id": scene_id, "reason": reason or "échec 3D inconnu"})
+            if rendered_3d or use_pil:
+                if not rendered_3d:
+                    _render_scene_png(scene, i, len(scenes), png, seg_dur)
+                    counts["pillow"] += 1
+                cmd += ["-loop", "1", "-framerate", "30", "-t", f"{seg_dur:.3f}", "-i", str(png)]
+            else:
                 color = "0x%02x%02x%02x" % _scene_palette(i)
+                counts["lavfi"] += 1
                 cmd += ["-f", "lavfi", "-t", f"{seg_dur:.3f}", "-i", f"color=c={color}:s=1080x1920:r=30"]
 
-        n = len(scenes)
+        renderer_parts = []
+        if counts["blender"]:
+            renderer_parts.append(f"Blender 3D ({counts['blender']}/{n} scènes)")
+        if counts["pillow"]:
+            renderer_parts.append(f"Pillow{' (repli 3D)' if use_3d else ''} ({counts['pillow']}/{n} scènes)")
+        if counts["lavfi"]:
+            renderer_parts.append(f"ffmpeg lavfi ({counts['lavfi']}/{n} scènes)")
+        renderer = "ffmpeg+" + " + ".join(renderer_parts)
+        fallback_reason = "; ".join(dict.fromkeys(f["reason"] for f in fallback_scenes))[:600] or None
+
         audio_inputs: list[tuple[int, float]] = []
         if audio:
             cmd += ["-i", str(audio)]
@@ -883,7 +1114,18 @@ def _render_video(storyboard: dict, audio: Path | None, music: Path | None) -> d
             "output_file": str(out_file),
             "probe": summary,
             "checks": checks,
-            "renderer": "ffmpeg+Pillow" if use_pil else "ffmpeg (lavfi color, sans texte)",
+            "renderer": renderer,
+            "blender_3d": {
+                "requested": bool(use_3d),
+                "blender": blender,
+                "script": str(BLENDER_FACE_SCRIPT.relative_to(ROOT)) if BLENDER_FACE_SCRIPT.is_file() else None,
+                "scenes_total": n,
+                "scenes_3d": counts["blender"],
+                "scenes_fallback": len(fallback_scenes),
+                "fallback_reason": fallback_reason,
+                "fallback_scenes": fallback_scenes,
+                "attempts": attempts,
+            },
             "rendered_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }
     finally:
@@ -968,6 +1210,16 @@ class Handler(BaseHTTPRequestHandler):
                     "storyboard_validator": STORYBOARD_VALIDATOR.is_file(),
                     "voice_alignment_validator": VOICE_ALIGNMENT_VALIDATOR.is_file(),
                     "voice_alignment_schema": VOICE_ALIGNMENT_SCHEMA.is_file(),
+                    "assets_3d_validator": ASSETS_3D_VALIDATOR.is_file(),
+                    "blender_face_script": BLENDER_FACE_SCRIPT.is_file(),
+                },
+                "blender": _blender_path(),
+                "blender_3d": {
+                    "available": bool(_blender_path()) and BLENDER_FACE_SCRIPT.is_file(),
+                    "characters_manifest": CHARACTERS_MANIFEST.is_file(),
+                    "faces_manifest": FACES_MANIFEST.is_file(),
+                    "scene_bindings": SCENE_BINDINGS.is_file(),
+                    "samples": os.environ.get("STUDIO_BLENDER_SAMPLES", "16"),
                 },
                 "voice_alignment_contract": VOICE_ALIGNMENT_CONTRACT,
                 "mode_transcription": "faster-whisper" if (faster and os.environ.get("STUDIO_WHISPER_MODEL", "").strip()) else "demo",
@@ -1108,6 +1360,7 @@ class Handler(BaseHTTPRequestHandler):
             scenes, video_duration=float(storyboard["video"]["duration_seconds"]), voice=audio, music=music,
             stem=f"{audio.stem.split('__')[0]}-storyboard" if audio else "storyboard-sans-audio")
         return self._json(200, {"storyboard": storyboard, "validation": validation,
+                                "assets_3d": _validate_assets_3d(storyboard),
                                 "skill": payload.get("skill") or DEFAULT_SKILL, **block})
 
     def _handle_render(self):
@@ -1124,9 +1377,13 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError("audio_upload_id introuvable")
         if payload.get("music_upload_id") and not music:
             raise ValueError("music_upload_id introuvable")
+        use_3d = payload.get("use_3d", True)
+        if not isinstance(use_3d, bool):
+            raise ValueError("use_3d doit être un booléen")
         with _RENDER_LOCK:
-            result = _render_video(storyboard, audio, music)
+            result = _render_video(storyboard, audio, music, use_3d=use_3d)
         result["validation"] = validation
+        result["assets_3d"] = _validate_assets_3d(storyboard)
         result["audio_used"] = bool(audio)
         result["music_used"] = bool(music)
         return self._json(200 if result.get("ok") else 500, result)

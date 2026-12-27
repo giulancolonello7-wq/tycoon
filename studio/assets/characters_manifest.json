@@ -1,0 +1,46 @@
+{
+  "manifest": "characters_manifest",
+  "version": "1.1.0",
+  "description": "Personnages 3D du studio : fichier .blend source et contrat de décalque de visage (objet FACE_DECAL, uv_mapping, decal_contrast). Chemins relatifs à la racine du studio. v1.1.0 : ajout du bloc face_decal (uv_mapping, decal_contrast, object) et des références faces/default_face_id.",
+  "assets_root": "assets/characters",
+  "decal_contract": {
+    "object_default": "FACE_DECAL",
+    "uv_mapping_modes": [
+      "fit",
+      "stretch",
+      "cover"
+    ],
+    "decal_contrast_range": [
+      0.0,
+      2.0
+    ],
+    "decal_contrast_neutral": 1.0,
+    "script": "scripts/blender_apply_face.py"
+  },
+  "characters": [
+    {
+      "id": "voxel_hero",
+      "name": "Héros voxel (démo)",
+      "description": "Personnage cubique de démonstration (sol, caméra STUDIO_CAMERA, objet FACE_DECAL) pour valider le pipeline 3D de bout en bout ; à remplacer par les personnages de production.",
+      "placeholder": true,
+      "blend": "assets/characters/voxel_hero.blend",
+      "size_bytes": 98515,
+      "sha256": "8cec392d2707a76a5cc0f7a38d445c8bb3d91ee65fe74b8145022a2e0d2f6d16",
+      "default_face_id": "neutral",
+      "faces": [
+        "neutral",
+        "happy",
+        "surprised"
+      ],
+      "face_decal": {
+        "object": "FACE_DECAL",
+        "uv_mapping": "fit",
+        "decal_contrast": 1.0
+      },
+      "tags": [
+        "voxel",
+        "demo"
+      ]
+    }
+  ]
+}

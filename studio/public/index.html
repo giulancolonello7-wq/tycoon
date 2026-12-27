@@ -257,6 +257,28 @@
     return "";
   }
 
+  // ---------- assets 3D (manifests + décalque de visage Blender, repli explicite)
+  function assets3dSummary(d) {
+    const a = d && d.assets_3d;
+    if (!a) return "";
+    if (!a.ran) return `Assets 3D : non vérifiés (${a.output || "validateur indisponible"}).`;
+    if (a.ok) {
+      const c = a.counts || {};
+      return `Assets 3D : VALIDE (${c.characters || 0} personnage(s), ${c.faces || 0} visage(s), ${c.resolved_scenes || 0} scène(s) résolue(s)${c.using_default ? `, dont ${c.using_default} via default` : ""}).`;
+    }
+    return `Assets 3D : INVALIDE\n${(a.errors || []).join("\n") || a.output || ""}`;
+  }
+  function blender3dSummary(d) {
+    const b = d && d.blender_3d;
+    if (!b) return "";
+    if (!b.requested) return "Rendu 3D : non demandé (use_3d=false) — rendu 2D actuel.";
+    const lines = [`Rendu 3D Blender : ${b.scenes_3d}/${b.scenes_total} scène(s) en 3D${b.scenes_fallback ? `, ${b.scenes_fallback} en repli explicite vers le rendu 2D` : ""}.`];
+    if (b.scenes_fallback) {
+      for (const f of (b.fallback_scenes || []).slice(0, 5)) lines.push(`  ↳ repli ${f.scene_id} : ${f.reason}`);
+    }
+    return lines.join("\n");
+  }
+
   // ---------- transcription
   $("btnTranscribe").addEventListener("click", async () => {
     if (!state.audio) return;
@@ -310,6 +332,8 @@
       else if (v.ran) { setBadge("storyboardBadge", "schéma invalide", "err"); setStatus("storyboardStatus", v.output, "err"); }
       else { setBadge("storyboardBadge", "validation non exécutée", "warn"); setStatus("storyboardStatus", v.output || "validateur indisponible", "warn"); }
       if (al) $("storyboardStatus").textContent += "\n" + al;
+      const a3 = assets3dSummary(data);
+      if (a3) $("storyboardStatus").textContent += "\n" + a3;
     } catch (e) {
       setStatus("storyboardStatus", "Échec storyboard : " + e.message, "err");
       setBadge("storyboardBadge", "échec", "err");
@@ -429,13 +453,16 @@
       const payload = { storyboard: state.storyboard, audio_upload_id: state.audio && state.audio.upload_id, music_upload_id: state.music && state.music.upload_id };
       const data = await api("/api/render", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       showRender(data);
+      const b3 = blender3dSummary(data);
       if (data.ok) {
         setBadge("renderBadge", "rendu vérifié", "ok");
-        setStatus("renderStatus", `Rendu terminé et vérifié par ffprobe (${data.renderer}).`, "ok");
+        setStatus("renderStatus", `Rendu terminé et vérifié par ffprobe (${data.renderer}).` + (b3 ? "\n" + b3 : ""), "ok");
       } else {
         setBadge("renderBadge", "vérification incomplète", "warn");
-        setStatus("renderStatus", "Le fichier est produit mais au moins un contrôle ffprobe a échoué — voir les badges.", "warn");
+        setStatus("renderStatus", "Le fichier est produit mais au moins un contrôle ffprobe a échoué — voir les badges." + (b3 ? "\n" + b3 : ""), "warn");
       }
+      const a3 = assets3dSummary(data);
+      if (a3) $("renderStatus").textContent += "\n" + a3;
     } catch (e) {
       const d = e.data || {};
       let msg = e.message;

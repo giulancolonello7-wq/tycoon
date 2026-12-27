@@ -1,0 +1,36 @@
+{
+  "manifest": "scene_bindings",
+  "version": "1.0.0",
+  "description": "Association scène de storyboard -> character_id + face_id. Chaque scène référence un personnage et un visage des manifests ; 'default' sert de repli si une scène n'a pas d'entrée explicite. Les scènes de démonstration correspondent aux storyboards générés par le studio (scene-1..scene-5).",
+  "default": {
+    "character_id": "voxel_hero",
+    "face_id": "neutral"
+  },
+  "scenes": [
+    {
+      "scene_id": "scene-1",
+      "character_id": "voxel_hero",
+      "face_id": "surprised"
+    },
+    {
+      "scene_id": "scene-2",
+      "character_id": "voxel_hero",
+      "face_id": "neutral"
+    },
+    {
+      "scene_id": "scene-3",
+      "character_id": "voxel_hero",
+      "face_id": "surprised"
+    },
+    {
+      "scene_id": "scene-4",
+      "character_id": "voxel_hero",
+      "face_id": "happy"
+    },
+    {
+      "scene_id": "scene-5",
+      "character_id": "voxel_hero",
+      "face_id": "happy"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "manifest": "faces_manifest",
+  "version": "1.0.0",
+  "description": "Visages-décalques PNG RGBA applicables sur l'objet FACE_DECAL d'un personnage. Chemins relatifs à la racine du studio. Les entrées placeholder=true sont des décalques de démonstration à remplacer.",
+  "assets_root": "assets/faces",
+  "format": "PNG",
+  "color_mode": "RGBA",
+  "faces": [
+    {
+      "id": "neutral",
+      "name": "Neutre",
+      "description": "Visage calme : yeux ouverts, bouche neutre.",
+      "file": "assets/faces/neutral.png",
+      "format": "PNG",
+      "mode": "RGBA",
+      "placeholder": true,
+      "size_bytes": 5101,
+      "sha256": "473adf11f37df94c9e72175f9c12ceb2a981237357c3a5bca3024e9dad3dbab2",
+      "tags": [
+        "calme",
+        "repos"
+      ]
+    },
+    {
+      "id": "happy",
+      "name": "Souriant",
+      "description": "Yeux plissés et grand sourire.",
+      "file": "assets/faces/happy.png",
+      "format": "PNG",
+      "mode": "RGBA",
+      "placeholder": true,
+      "size_bytes": 5488,
+      "sha256": "bce9e8a88b996b917dd862572cd77f1d227b7f91ca09e9c171a32b5cb3317d58",
+      "tags": [
+        "joie",
+        "sourire"
+      ]
+    },
+    {
+      "id": "surprised",
+      "name": "Surpris",
+      "description": "Yeux grands ouverts et bouche ronde.",
+      "file": "assets/faces/surprised.png",
+      "format": "PNG",
+      "mode": "RGBA",
+      "placeholder": true,
+      "size_bytes": 5794,
+      "sha256": "236601ef01dbde51d0ea1aa748f023c3379dafb74a4bf63f2931662e6ba9899f",
+      "tags": [
+        "surprise",
+        "choc"
+      ]
+    }
+  ]
+}
