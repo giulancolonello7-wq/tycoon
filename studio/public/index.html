@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio local — storyboard &amp; rendu</title>
+<style>
+  :root {
+    --bg: #0d1220; --panel: #151d31; --panel-2: #1b2540; --line: #2a375a;
+    --text: #e8edfb; --muted: #93a1c4; --accent: #ffcc00; --ok: #39d98a; --warn: #ffb020; --err: #ff5c6c; --blue: #6cb8ff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.45; }
+  header { padding: 22px 28px 16px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: baseline; }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: .2px; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  .tools { font-size: 12px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--line); }
+  .pill.ok { color: #06210f; background: var(--ok); border-color: transparent; }
+  .pill.warn { color: #2b1900; background: var(--warn); border-color: transparent; }
+  .pill.err { color: #2b0006; background: var(--err); border-color: transparent; }
+  .pill.info { color: #04203c; background: var(--blue); border-color: transparent; }
+  main { display: grid; grid-template-columns: minmax(340px, 440px) 1fr; gap: 20px; padding: 20px 28px 48px; align-items: start; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 18px; }
+  .card h2 { margin: 0 0 12px; font-size: 15px; text-transform: uppercase; letter-spacing: .8px; color: var(--accent); }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+  select, textarea, input[type="text"], input[type="number"] {
+    width: 100%; background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 10px; font-size: 14px; font-family: inherit;
+  }
+  textarea { min-height: 96px; resize: vertical; }
+  .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 16px; text-align: center; color: var(--muted); cursor: pointer; transition: .15s; font-size: 13px; }
+  .drop:hover, .drop.over { border-color: var(--accent); color: var(--text); background: rgba(255, 204, 0, .05); }
+  .drop strong { display: block; color: var(--text); font-size: 14px; margin-bottom: 2px; }
+  .file-meta { margin-top: 8px; font-size: 12px; color: var(--muted); word-break: break-all; }
+  .file-meta.has { color: var(--ok); }
+  button { background: var(--accent); color: #161a00; border: 0; border-radius: 9px; padding: 9px 14px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); font-weight: 600; }
+  button.danger { background: transparent; color: var(--err); border: 1px solid var(--err); padding: 4px 8px; font-size: 12px; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .spacer { flex: 1; }
+  .status { margin-top: 10px; font-size: 13px; padding: 9px 11px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); white-space: pre-wrap; }
+  .status.ok { border-color: var(--ok); }
+  .status.warn { border-color: var(--warn); }
+  .status.err { border-color: var(--err); }
+  .status:empty { display: none; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; min-width: 1080px; font-size: 13px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); padding: 8px; border-bottom: 1px solid var(--line); background: var(--panel-2); position: sticky; top: 0; }
+  td { padding: 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td input, td textarea { font-size: 12px; padding: 5px 7px; border-radius: 6px; }
+  td textarea { min-height: 58px; }
+  td:nth-child(1) { color: var(--muted); }
+  .col-id { width: 96px; } .col-time { width: 96px; } .col-txt { width: 210px; } .col-act { width: 260px; }
+  .col-cam { width: 112px; } .col-sub { width: 170px; } .col-x { width: 34px; }
+  .empty { color: var(--muted); padding: 18px; text-align: center; font-size: 14px; }
+  video { width: 100%; max-height: 70vh; border-radius: 10px; background: #000; margin-top: 10px; }
+  .checks { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; font-size: 12px; }
+  .kv div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; }
+  .kv span { display: block; color: var(--muted); font-size: 11px; }
+  code { background: var(--panel-2); padding: 1px 5px; border-radius: 5px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Studio local — storyboard &amp; rendu vidéo</h1>
+    <p>Squelette localhost — des skills OpenCode vers un MP4 vertical 1080×1920.</p>
+  </div>
+  <div class="tools" id="tools"><span class="pill">outils…</span></div>
+</header>
+
+<main>
+  <!-- Colonne gauche : sources / pipeline -->
+  <section>
+    <div class="card">
+      <h2>1. Source audio</h2>
+      <div class="drop" id="dropAudio" tabindex="0" role="button" aria-label="Déposer l'audio">
+        <strong>Déposer l'audio ici</strong>
+        ou cliquer pour choisir (mp3, wav, m4a, aac, ogg, flac…)
+      </div>
+      <input type="file" id="fileAudio" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.opus,.webm,.mp4" hidden>
+      <div class="file-meta" id="metaAudio">Aucun audio chargé.</div>
+
+      <label for="dropMusic">Musique optionnelle</label>
+      <div class="drop" id="dropMusic" tabindex="0" role="button" aria-label="Déposer la musique">
+        <strong>Déposer la musique ici</strong>
+        ou cliquer pour choisir (optionnel, mixée à −14 dB)
+      </div>
+      <input type="file" id="fileMusic" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.opus,.webm,.mp4" hidden>
+      <div class="file-meta" id="metaMusic">Aucune musique chargée.</div>
+    </div>
+
+    <div class="card">
+      <h2>2. Skill &amp; transcription</h2>
+      <label for="skillSelect">Skill de référence</label>
+      <select id="skillSelect"><option value="">Chargement…</option></select>
+      <div class="row">
+        <button id="btnTranscribe" disabled>Transcrire</button>
+        <span id="transcribeBadge"></span>
+      </div>
+      <div class="status" id="transcribeStatus"></div>
+
+      <label for="narration">Narration (modifiable — sert au storyboard si la transcription est en mode démo)</label>
+      <textarea id="narration" placeholder="La transcription remplira ce champ. En mode démo, remplacez le texte factice par votre narration réelle."></textarea>
+
+      <div class="row">
+        <button id="btnStoryboard" disabled>Générer le storyboard</button>
+        <span class="spacer"></span>
+        <span class="pill" id="storyboardBadge" style="display:none"></span>
+      </div>
+      <div class="status" id="storyboardStatus"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. Rendu</h2>
+      <p style="margin:0;font-size:13px;color:var(--muted)">Rendu FFmpeg 1080×1920 @ 30 i/s (H.264 + AAC), durée imposée par le storyboard, vérification finale par <code>ffprobe</code>. Le storyboard est revalidé par le skill avant rendu.</p>
+      <div class="row">
+        <button id="btnRender" disabled>Lancer le rendu</button>
+        <span class="pill" id="renderBadge" style="display:none"></span>
+      </div>
+      <div class="status" id="renderStatus"></div>
+    </div>
+  </section>
+
+  <!-- Colonne droite : storyboard éditable + résultat -->
+  <section>
+    <div class="card">
+      <h2>Storyboard éditable</h2>
+      <div class="row" style="margin-top:0">
+        <button class="secondary" id="btnAddScene" disabled>+ Ajouter une scène</button>
+        <span class="spacer"></span>
+        <span style="font-size:12px;color:var(--muted)" id="storyboardSummary"></span>
+      </div>
+      <div class="table-wrap" id="tableWrap">
+        <div class="empty">Aucun storyboard. Chargez un audio, puis cliquez sur « Générer le storyboard ».</div>
+      </div>
+    </div>
+
+    <div class="card" id="resultCard" style="display:none">
+      <h2>Vidéo rendue</h2>
+      <div class="checks" id="renderChecks"></div>
+      <div class="kv" id="probeKv"></div>
+      <video id="player" controls playsinline></video>
+      <div class="row"><a id="downloadLink" href="#" download style="color:var(--blue);font-size:13px">Télécharger le MP4</a></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const state = { audio: null, music: null, skills: [], transcription: null, storyboard: null, health: null };
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmtBytes = (n) => n == null ? "?" : (n > 1048576 ? (n / 1048576).toFixed(1) + " Mo" : Math.max(1, Math.round(n / 1024)) + " Ko");
+  const fmtDur = (s) => s == null ? "durée inconnue" : Number(s).toFixed(2).replace(".", ",") + " s";
+
+  function setStatus(id, text, cls) { const el = $(id); el.textContent = text || ""; el.className = "status " + (cls || ""); }
+  function setBadge(id, text, cls) { const el = $(id); if (!text) { el.style.display = "none"; return; } el.style.display = "inline-block"; el.textContent = text; el.className = "pill " + (cls || "info"); }
+
+  async function api(path, opts) {
+    const res = await fetch(path, opts);
+    let data = null;
+    const ct = res.headers.get("content-type") || "";
+    if (ct.includes("application/json")) data = await res.json().catch(() => null);
+    if (!res.ok) {
+      const err = new Error((data && (data.error || data.message)) || `HTTP ${res.status}`);
+      err.data = data; err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  // ---------- health + skills
+  async function loadHealth() {
+    try {
+      const h = await api("/api/health");
+      state.health = h;
+      const t = h.tools;
+      const pill = (ok, label, title) => `<span class="pill ${ok ? "ok" : "warn"}" title="${esc(title || "")}">${ok ? "✓" : "✗"} ${esc(label)}</span>`;
+      const whisperOn = t.faster_whisper && t.whisper_model_env;
+      $("tools").innerHTML =
+        pill(!!t.ffmpeg, "ffmpeg") + pill(!!t.ffprobe, "ffprobe") + pill(!!t.node, "node") +
+        pill(!!t.pillow, "Pillow") +
+        `<span class="pill ${whisperOn ? "ok" : "warn"}" title="${whisperOn ? "faster-whisper + STUDIO_WHISPER_MODEL" : "faster-whisper ou modèle local absent : transcription en mode démo explicite"}">${whisperOn ? "✓" : "⚠"} faster-whisper → ${whisperOn ? "réel" : "démo"}</span>` +
+        `<span class="pill ${t.storyboard_validator ? "ok" : "warn"}">${t.storyboard_validator ? "✓" : "⚠"} validateur storyboard</span>`;
+    } catch (e) {
+      $("tools").innerHTML = `<span class="pill err">serveur indisponible : ${esc(e.message)}</span>`;
+    }
+  }
+
+  async function loadSkills() {
+    try {
+      const data = await api("/api/skills");
+      state.skills = data.skills || [];
+      const sel = $("skillSelect");
+      sel.innerHTML = state.skills.map((s) => `<option value="${esc(s.folder)}">${esc(s.name)}${s.version ? " (v" + esc(s.version) + ")" : ""} — ${esc(s.files)} fichiers</option>`).join("");
+      const preferred = state.skills.find((s) => s.folder === "roblox-voxel-storytelling") ? "roblox-voxel-storytelling" : (data["default"] || "");
+      if (preferred) sel.value = preferred;
+      sel.title = (state.skills.find((s) => s.folder === sel.value) || {}).description || "";
+      sel.onchange = () => { sel.title = (state.skills.find((s) => s.folder === sel.value) || {}).description || ""; };
+    } catch (e) {
+      $("skillSelect").innerHTML = `<option value="">Erreur : ${esc(e.message)}</option>`;
+    }
+  }
+
+  // ---------- uploads (drag & drop + click)
+  function wireDrop(dropId, inputId, kind) {
+    const drop = $(dropId), input = $(inputId);
+    drop.addEventListener("click", () => input.click());
+    drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });
+    ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+    ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+    drop.addEventListener("drop", (e) => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) uploadFile(f, kind); });
+    input.addEventListener("change", () => { const f = input.files && input.files[0]; if (f) uploadFile(f, kind); input.value = ""; });
+  }
+
+  async function uploadFile(file, kind) {
+    const meta = $(kind === "audio" ? "metaAudio" : "metaMusic");
+    meta.textContent = `Envoi de ${file.name}…`; meta.classList.remove("has");
+    try {
+      const fd = new FormData();
+      fd.append(kind, file, file.name);
+      const data = await api("/api/upload", { method: "POST", body: fd });
+      const info = data[kind] || data.audio;
+      state[kind] = info;
+      meta.textContent = `${info.filename} — ${fmtBytes(info.size_bytes)} — ${fmtDur(info.duration_seconds)}`;
+      meta.classList.add("has");
+      refreshButtons();
+    } catch (e) {
+      state[kind] = null;
+      meta.textContent = `Échec : ${e.message}`; meta.classList.remove("has");
+      refreshButtons();
+    }
+  }
+
+  function refreshButtons() {
+    $("btnTranscribe").disabled = !state.audio;
+    $("btnStoryboard").disabled = !(state.audio || $("narration").value.trim());
+    $("btnRender").disabled = !state.storyboard;
+    $("btnAddScene").disabled = !state.storyboard;
+  }
+
+  // ---------- transcription
+  $("btnTranscribe").addEventListener("click", async () => {
+    if (!state.audio) return;
+    $("btnTranscribe").disabled = true;
+    setStatus("transcribeStatus", "Transcription en cours…");
+    setBadge("transcribeBadge", "", "");
+    try {
+      const data = await api("/api/transcribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ upload_id: state.audio.upload_id }) });
+      state.transcription = data;
+      $("narration").value = data.text || "";
+      if (data.demo) {
+        setBadge("transcribeBadge", "mode démo explicite", "warn");
+        setStatus("transcribeStatus", data.message, "warn");
+      } else {
+        setBadge("transcribeBadge", data.mode, "ok");
+        setStatus("transcribeStatus", `${data.message}\nLangue : ${data.language || "?"} — ${data.segments.length} segment(s) — ${fmtDur(data.duration_seconds)}`, "ok");
+      }
+      refreshButtons();
+    } catch (e) {
+      setStatus("transcribeStatus", "Échec transcription : " + e.message, "err");
+      setBadge("transcribeBadge", "échec", "err");
+    } finally {
+      $("btnTranscribe").disabled = !state.audio;
+    }
+  });
+
+  // ---------- storyboard
+  $("btnStoryboard").addEventListener("click", async () => {
+    const text = $("narration").value.trim();
+    const payload = { skill: $("skillSelect").value };
+    if (state.transcription && !state.transcription.demo && state.transcription.text === text) {
+      payload.segments = state.transcription.segments;
+    } else {
+      payload.segments = state.transcription && state.transcription.demo && state.transcription.text === text ? state.transcription.segments : undefined;
+      if (!payload.segments) payload.text = text;
+    }
+    payload.duration_seconds = (state.audio && state.audio.duration_seconds) || (state.transcription && state.transcription.duration_seconds) || 15;
+    $("btnStoryboard").disabled = true;
+    setStatus("storyboardStatus", "Génération et validation du storyboard…");
+    try {
+      const data = await api("/api/storyboard", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      state.storyboard = data.storyboard;
+      renderTable();
+      const v = data.validation || {};
+      if (v.ran && v.ok) { setBadge("storyboardBadge", "schéma validé", "ok"); setStatus("storyboardStatus", v.output, "ok"); }
+      else if (v.ran) { setBadge("storyboardBadge", "schéma invalide", "err"); setStatus("storyboardStatus", v.output, "err"); }
+      else { setBadge("storyboardBadge", "validation non exécutée", "warn"); setStatus("storyboardStatus", v.output || "validateur indisponible", "warn"); }
+    } catch (e) {
+      setStatus("storyboardStatus", "Échec storyboard : " + e.message, "err");
+      setBadge("storyboardBadge", "échec", "err");
+    } finally {
+      refreshButtons();
+    }
+  });
+
+  // ---------- table éditable
+  function camOpts(list, current) {
+    return list.map((v) => `<option value="${v}" ${v === current ? "selected" : ""}>${v}</option>`).join("");
+  }
+  const FRAMING = ["extreme_wide", "wide", "medium", "close_up", "detail"];
+  const ANGLE = ["eye_level", "low_angle", "high_angle", "top_down", "pov"];
+  const MOVEMENT = ["static", "push_in", "pull_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "tracking", "handheld", "whip_pan", "orbit"];
+
+  function subText(scene) {
+    const t = (scene.on_screen_text || []).find((x) => x.kind === "subtitle");
+    return t ? t.content : "";
+  }
+
+  function renderTable() {
+    const sb = state.storyboard;
+    const wrap = $("tableWrap");
+    if (!sb) { wrap.innerHTML = '<div class="empty">Aucun storyboard.</div>'; $("storyboardSummary").textContent = ""; return; }
+    const rows = sb.scenes.map((s, i) => `
+      <tr data-i="${i}">
+        <td>${i + 1}</td>
+        <td><input type="text" data-f="id" value="${esc(s.id)}" aria-label="id scène ${i + 1}"></td>
+        <td><input type="text" data-f="start" value="${esc(s.start)}" aria-label="début scène ${i + 1}"></td>
+        <td><input type="text" data-f="end" value="${esc(s.end)}" aria-label="fin scène ${i + 1}"></td>
+        <td><textarea data-f="transcribed_text" aria-label="texte transcrit ${i + 1}">${esc(s.transcribed_text)}</textarea></td>
+        <td><textarea data-f="visual_action" aria-label="action visuelle ${i + 1}">${esc(s.visual_action)}</textarea></td>
+        <td><select data-f="camera.framing" aria-label="cadrage ${i + 1}">${camOpts(FRAMING, s.camera && s.camera.framing)}</select></td>
+        <td><select data-f="camera.angle" aria-label="angle ${i + 1}">${camOpts(ANGLE, s.camera && s.camera.angle)}</select></td>
+        <td><select data-f="camera.movement" aria-label="mouvement ${i + 1}">${camOpts(MOVEMENT, s.camera && s.camera.movement)}</select></td>
+        <td><textarea data-f="subtitle" aria-label="sous-titre ${i + 1}">${esc(subText(s))}</textarea></td>
+        <td><button class="danger" data-action="del" title="Supprimer la scène">✕</button></td>
+      </tr>`).join("");
+    wrap.innerHTML = `<table>
+      <thead><tr>
+        <th>#</th><th class="col-id">id</th><th class="col-time">début</th><th class="col-time">fin</th>
+        <th class="col-txt">Texte transcrit</th><th class="col-act">Action visuelle</th>
+        <th class="col-cam">Cadrage</th><th class="col-cam">Angle</th><th class="col-cam">Mouvement</th>
+        <th class="col-sub">Sous-titre</th><th class="col-x"></th>
+      </tr></thead><tbody>${rows}</tbody></table>`;
+    const total = sb.video.duration_seconds;
+    $("storyboardSummary").textContent = `${sb.scenes.length} scène(s) — ${total} s — ${sb.video.width}×${sb.video.height} @ ${sb.video.fps} i/s`;
+
+    wrap.querySelectorAll("input[data-f], textarea[data-f], select[data-f]").forEach((input) => {
+      input.addEventListener("input", () => applyEdit(input));
+      input.addEventListener("change", () => applyEdit(input));
+    });
+    wrap.querySelectorAll('button[data-action="del"]').forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.closest("tr").dataset.i);
+        state.storyboard.scenes.splice(i, 1);
+        renderTable(); refreshButtons();
+      });
+    });
+  }
+
+  function applyEdit(input) {
+    const tr = input.closest("tr");
+    const i = Number(tr.dataset.i);
+    const scene = state.storyboard.scenes[i];
+    if (!scene) return;
+    const f = input.dataset.f, v = input.value;
+    if (f === "id" || f === "start" || f === "end" || f === "transcribed_text" || f === "visual_action") {
+      scene[f] = v;
+    } else if (f.startsWith("camera.")) {
+      scene.camera = scene.camera || {};
+      scene.camera[f.split(".")[1]] = v;
+    } else if (f === "subtitle") {
+      scene.on_screen_text = scene.on_screen_text || [];
+      let sub = scene.on_screen_text.find((x) => x.kind === "subtitle");
+      if (!sub) {
+        if (!v) return;
+        sub = { content: v, kind: "subtitle", position: "lower_third", visual_style: "white_black_stroke", start_offset_ms: 0, duration_ms: 1000 };
+        scene.on_screen_text.push(sub);
+      }
+      sub.content = v;
+      if (!v) scene.on_screen_text = scene.on_screen_text.filter((x) => x !== sub);
+    }
+  }
+
+  function toMs(tc) { const m = /^(\d{2,}):([0-5]\d)\.(\d{3})$/.exec(tc || ""); return m ? (Number(m[1]) * 60 + Number(m[2])) * 1000 + Number(m[3]) : null; }
+
+  $("btnAddScene").addEventListener("click", () => {
+    if (!state.storyboard) return;
+    const scenes = state.storyboard.scenes;
+    const last = scenes[scenes.length - 1];
+    const totalMs = Math.round(state.storyboard.video.duration_seconds * 1000);
+    let startMs = last ? toMs(last.end) : 0;
+    if (startMs === null || startMs >= totalMs) startMs = Math.max(0, totalMs - 1000);
+    const endMs = Math.min(totalMs, startMs + 1000);
+    const used = new Set(scenes.map((s) => s.id));
+    let n = scenes.length + 1, id = `scene-${n}`;
+    while (used.has(id)) { n += 1; id = `scene-${n}`; }
+    const fmt = (ms) => { const m = Math.floor(ms / 60000), r = ms % 60000, s = Math.floor(r / 1000), k = r % 1000; return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(k).padStart(3, "0")}`; };
+    const dur = Math.max(1, endMs - startMs);
+    scenes.push({
+      id, start: fmt(startMs), end: fmt(endMs), transcribed_text: "Nouvelle scène à compléter",
+      visual_action: "Décrire l'action visuelle.", camera: { framing: "medium", angle: "eye_level", movement: "static" },
+      animation: [], on_screen_text: [{ content: "Nouvelle scène à compléter", kind: "subtitle", position: "lower_third", visual_style: "white_black_stroke", start_offset_ms: 0, duration_ms: dur }], sfx: [],
+    });
+    renderTable(); refreshButtons();
+  });
+
+  // ---------- render
+  $("btnRender").addEventListener("click", async () => {
+    if (!state.storyboard) return;
+    $("btnRender").disabled = true;
+    setBadge("renderBadge", "rendu en cours…", "info");
+    setStatus("renderStatus", "Validation du storyboard puis rendu FFmpeg 1080×1920 (cela peut prendre quelques secondes)…");
+    try {
+      const payload = { storyboard: state.storyboard, audio_upload_id: state.audio && state.audio.upload_id, music_upload_id: state.music && state.music.upload_id };
+      const data = await api("/api/render", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      showRender(data);
+      if (data.ok) {
+        setBadge("renderBadge", "rendu vérifié", "ok");
+        setStatus("renderStatus", `Rendu terminé et vérifié par ffprobe (${data.renderer}).`, "ok");
+      } else {
+        setBadge("renderBadge", "vérification incomplète", "warn");
+        setStatus("renderStatus", "Le fichier est produit mais au moins un contrôle ffprobe a échoué — voir les badges.", "warn");
+      }
+    } catch (e) {
+      const d = e.data || {};
+      let msg = e.message;
+      if (d.validation && d.validation.output) msg += "\n\n" + d.validation.output;
+      setStatus("renderStatus", msg, "err");
+      setBadge("renderBadge", "échec", "err");
+      if (d.output_url) showRender(d);
+    } finally {
+      refreshButtons();
+    }
+  });
+
+  function showRender(data) {
+    $("resultCard").style.display = "";
+    const checks = data.checks || {};
+    const labels = { video_present: "flux vidéo", width_1080: "largeur 1080", height_1920: "hauteur 1920", codec_h264: "codec h264", duration_ok: "durée conforme", pixel_format_yuv420p: "yuv420p" };
+    $("renderChecks").innerHTML = Object.keys(labels).map((k) => `<span class="pill ${checks[k] === true ? "ok" : checks[k] === false ? "err" : "warn"}">${checks[k] === false ? "✗" : "✓"} ${labels[k]}</span>`).join("") +
+      `<span class="pill info">${esc(data.renderer || "")}</span>`;
+    const p = data.probe || {};
+    $("probeKv").innerHTML = Object.entries({
+      "résolution": `${p.width}×${p.height}`, "fps": p.fps, "codec vidéo": p.video_codec, "pix_fmt": p.pix_fmt,
+      "codec audio": p.audio_codec || "aucun", "durée": `${p.duration_seconds} s`, "durée attendue": `${p.expected_duration_seconds} s`, "taille": fmtBytes(p.size_bytes),
+    }).map(([k, v]) => `<div><span>${esc(k)}</span>${esc(v ?? "?")}</div>`).join("");
+    const url = data.output_url + (data.ok ? "" : "");
+    const player = $("player");
+    player.src = url;
+    $("downloadLink").href = url;
+    $("resultCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  $("narration").addEventListener("input", refreshButtons);
+  wireDrop("dropAudio", "fileAudio", "audio");
+  wireDrop("dropMusic", "fileMusic", "music");
+  refreshButtons();
+  loadHealth();
+  loadSkills();
+})();
+</script>
+</body>
+</html>
