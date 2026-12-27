@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "render-job.schema.json",
+  "title": "Deterministic media render job",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "job_id",
+    "job_type",
+    "renderer",
+    "output",
+    "timeline",
+    "inputs"
+  ],
+  "properties": {
+    "job_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "job_type": {
+      "enum": [
+        "react-composition",
+        "procedural-graphics",
+        "postprocess"
+      ]
+    },
+    "renderer": {
+      "enum": [
+        "remotion",
+        "html-canvas",
+        "ffmpeg"
+      ]
+    },
+    "output": {
+      "type": "object",
+      "required": [
+        "path",
+        "width",
+        "height",
+        "fps"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fps": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "codec": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "timeline": {
+      "type": "object",
+      "required": [
+        "duration_frames"
+      ],
+      "properties": {
+        "duration_frames": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "audio_sync_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "versions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "job_type": {
+            "const": "react-composition"
+          }
+        },
+        "required": [
+          "job_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "renderer": {
+            "const": "remotion"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "job_type": {
+            "const": "procedural-graphics"
+          }
+        },
+        "required": [
+          "job_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "renderer": {
+            "const": "html-canvas"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "job_type": {
+            "const": "postprocess"
+          }
+        },
+        "required": [
+          "job_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "renderer": {
+            "const": "ffmpeg"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "normalized-metrics.schema.json",
+  "title": "Normalized content metrics export",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "export_id",
+    "exported_at",
+    "records"
+  ],
+  "properties": {
+    "export_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "exported_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "content_id",
+          "platform",
+          "cohort",
+          "metric",
+          "unit",
+          "value",
+          "period_start",
+          "period_end",
+          "source"
+        ],
+        "properties": {
+          "content_id": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "cohort": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sample_size": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

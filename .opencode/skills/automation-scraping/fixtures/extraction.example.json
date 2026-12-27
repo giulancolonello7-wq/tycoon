@@ -1,0 +1,15 @@
+{
+  "collection_id": "collect-001",
+  "collected_at": "2026-12-27T10:00:00Z",
+  "method": "manual_export",
+  "records": [
+    {
+      "source_url": "https://example.org/public-dataset",
+      "retrieved_at": "2026-12-27T10:00:00Z",
+      "http_status": 200,
+      "data": {"record_id": "sample-1", "label": "Example"},
+      "ocr_confidence": null
+    }
+  ],
+  "errors": []
+}

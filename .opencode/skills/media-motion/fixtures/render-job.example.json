@@ -1,0 +1,9 @@
+{
+  "job_id": "motion-001",
+  "job_type": "react-composition",
+  "renderer": "remotion",
+  "output": {"path": "out/final.mp4", "width": 1080, "height": 1920, "fps": 30, "codec": "h264"},
+  "timeline": {"duration_frames": 450, "audio_sync_reference": "assets/voice.wav"},
+  "inputs": ["src/Composition.tsx", "assets/voice.wav"],
+  "versions": {"remotion": "à relever dans le dépôt", "ffmpeg": "à relever dans l'environnement"}
+}

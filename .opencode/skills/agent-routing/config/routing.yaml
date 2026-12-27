@@ -1,0 +1,23 @@
+catalogue:
+  - agent-routing
+  - debug-qa
+  - automation-scraping
+  - code
+  - media-motion
+  - growth-content
+  - game-luau
+
+routes:
+  architecture_implementation_refactor_review: code
+  reproduction_logs_tests_output_validation: debug-qa
+  authorized_data_collection_browser_ocr: automation-scraping
+  video_motion_composition_rendering: media-motion
+  normalized_metrics_and_content: growth-content
+  roblox_luau_scene_level_generation: game-luau
+
+policy:
+  default_owner_count: 1
+  require_acceptance_criteria: true
+  require_bounded_tool_calls: true
+  require_bounded_delegation_depth: true
+  shared_file_concurrency: forbidden

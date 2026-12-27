@@ -1,0 +1,11 @@
+{
+  "incident_id": "QA-001",
+  "status": "confirmed",
+  "expected": "La page de détail s'ouvre après sélection.",
+  "observed": "La page reste sur le chargement.",
+  "environment": {"os": "macOS", "runtime": "Node.js", "versions": {"playwright": "à relever dans le dépôt"}},
+  "reproduction": {"steps": ["Ouvrir la page", "Sélectionner un élément"], "reproducible": true},
+  "tests": [{"command": "npx playwright test --retries=0", "status": "failed", "attempts": 1, "first_attempt_status": "failed", "exit_code": 1, "artifact": "artifacts/trace.zip"}],
+  "evidence": ["artifacts/trace.zip", "logs/app.log"],
+  "unresolved": ["Cause racine à confirmer"]
+}

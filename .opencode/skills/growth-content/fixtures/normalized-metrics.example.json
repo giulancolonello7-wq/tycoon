@@ -1,0 +1,9 @@
+{
+  "export_id": "social-export-001",
+  "exported_at": "2026-12-27T10:00:00Z",
+  "records": [
+    {"content_id":"video-a","platform":"platform-x","cohort":"short-food-fr-30s","metric":"views","unit":"count","value":1200,"period_start":"2026-12-01","period_end":"2026-12-07","source":"local-export.csv","sample_size":null},
+    {"content_id":"video-b","platform":"platform-x","cohort":"short-food-fr-30s","metric":"views","unit":"count","value":1800,"period_start":"2026-12-01","period_end":"2026-12-07","source":"local-export.csv","sample_size":null},
+    {"content_id":"video-c","platform":"platform-x","cohort":"short-food-fr-30s","metric":"views","unit":"count","value":1250,"period_start":"2026-12-01","period_end":"2026-12-07","source":"local-export.csv","sample_size":null}
+  ]
+}

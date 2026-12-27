@@ -1,0 +1,10 @@
+{
+  "task_id": "route-001",
+  "objective": "Reproduire et documenter une erreur de chargement",
+  "skill": "debug-qa",
+  "inputs": {"log_file": "artifacts/app.log"},
+  "constraints": {"allowed_files": ["artifacts/app.log"], "forbidden_actions": ["modify_source"]},
+  "acceptance_criteria": ["reproduction documentée", "preuve jointe"],
+  "max_tool_calls": 8,
+  "max_delegation_depth": 0
+}

@@ -1,0 +1,121 @@
+{
+  "version": "1.0",
+  "style": {
+    "name": "Roblox / Voxel storytelling rapide",
+    "visual_language": "Univers 3D cubique coloré, avatar expressif récurrent, décors de ville et chambre, éclairage nocturne bleu avec accents chauds, accessoires surdimensionnés servant la narration.",
+    "pacing": "Cinq beats visuels contigus en quinze secondes : accroche, présentation du personnage, gag visuel, accélération, révélation finale.",
+    "caption_rules": "Sous-titres français synchronisés, gras blanc avec contour noir, placés au tiers inférieur ; accroches courtes en capitales dans un cartouche jaune à contour noir ; compteur rouge numérique uniquement pour l'alarme.",
+    "color_palette": ["bleu nuit", "bleu électrique", "jaune doré", "rouge alarme", "vert saturé", "blanc cassé", "noir contour"],
+    "recurring_motifs": ["avatar cubique en pyjama rayé", "couronne dorée", "réveil numérique", "étoiles et particules lumineuses"]
+  },
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration_seconds": 15
+  },
+  "scenes": [
+    {
+      "id": "hook-city",
+      "start": "00:00.000",
+      "end": "00:03.000",
+      "transcribed_text": "Dans cette ville, tout le monde devait se lever à six heures.",
+      "visual_action": "Plan d'établissement d'une rue voxel de nuit. Une couronne dorée flotte au-dessus de la rue et descend vers la caméra ; les fenêtres sont éclairées et quelques particules scintillent.",
+      "camera": { "framing": "wide", "angle": "low_angle", "movement": "push_in" },
+      "animation": [
+        { "target": "couronne dorée", "effect": "enter", "easing": "back_out", "start_offset_ms": 150, "duration_ms": 650 },
+        { "target": "particules autour de la couronne", "effect": "particle_burst", "easing": "ease_out", "start_offset_ms": 900, "duration_ms": 900 }
+      ],
+      "on_screen_text": [
+        { "content": "LA VILLE DES LÈVE-TÔT", "kind": "title", "position": "top", "visual_style": "yellow_black_pill", "start_offset_ms": 100, "duration_ms": 2100 },
+        { "content": "Dans cette ville, tout le monde devait se lever à six heures.", "kind": "subtitle", "position": "lower_third", "visual_style": "white_black_stroke", "start_offset_ms": 250, "duration_ms": 2600 }
+      ],
+      "sfx": [
+        { "name": "riser", "trigger": "apparition de la couronne", "start_offset_ms": 100, "duration_ms": 1000, "volume_db": -16 },
+        { "name": "sparkle", "trigger": "éclat de la couronne", "start_offset_ms": 950, "duration_ms": 650, "volume_db": -19 }
+      ]
+    },
+    {
+      "id": "sleeping-avatar",
+      "start": "00:03.000",
+      "end": "00:06.000",
+      "transcribed_text": "Mais un joueur refusait de quitter son lit.",
+      "visual_action": "Coupe franche vers une chambre voxel. L'avatar en pyjama rayé dort profondément dans un lit ; un réveil numérique est posé au premier plan. L'expression paisible contraste avec la règle annoncée.",
+      "camera": { "framing": "medium", "angle": "eye_level", "movement": "push_in" },
+      "animation": [
+        { "target": "avatar endormi", "effect": "sway", "easing": "ease_in_out", "start_offset_ms": 200, "duration_ms": 1800 },
+        { "target": "réveil numérique", "effect": "glow", "easing": "linear", "start_offset_ms": 1200, "duration_ms": 1200 }
+      ],
+      "on_screen_text": [
+        { "content": "SAUF LUI…", "kind": "label", "position": "top", "visual_style": "yellow_black_pill", "start_offset_ms": 100, "duration_ms": 1800 },
+        { "content": "Mais un joueur refusait de quitter son lit.", "kind": "subtitle", "position": "lower_third", "visual_style": "white_black_stroke", "start_offset_ms": 200, "duration_ms": 2600 }
+      ],
+      "sfx": [
+        { "name": "pop", "trigger": "apparition du cartouche SAUF LUI", "start_offset_ms": 100, "duration_ms": 220, "volume_db": -18 }
+      ]
+    },
+    {
+      "id": "alarm-gag",
+      "start": "00:06.000",
+      "end": "00:09.000",
+      "transcribed_text": "Il avait programmé vingt réveils d'affilée.",
+      "visual_action": "Gros plan du réveil qui passe à 06:00. L'écran devient rouge lumineux ; le personnage sursaute en arrière et le cadre tremble brièvement au déclenchement.",
+      "camera": { "framing": "close_up", "angle": "low_angle", "movement": "whip_pan" },
+      "animation": [
+        { "target": "affichage du réveil", "effect": "pop", "easing": "back_out", "start_offset_ms": 100, "duration_ms": 300 },
+        { "target": "caméra", "effect": "shake", "easing": "step", "start_offset_ms": 450, "duration_ms": 320 },
+        { "target": "avatar", "effect": "bounce", "easing": "elastic_out", "start_offset_ms": 500, "duration_ms": 650 }
+      ],
+      "on_screen_text": [
+        { "content": "06:00", "kind": "counter", "position": "center", "visual_style": "red_digital", "start_offset_ms": 100, "duration_ms": 1900 },
+        { "content": "Il avait programmé vingt réveils d'affilée.", "kind": "subtitle", "position": "lower_third", "visual_style": "white_black_stroke", "start_offset_ms": 250, "duration_ms": 2500 },
+        { "content": "DRIIING !", "kind": "sound_word", "position": "upper_third", "visual_style": "white_glow", "start_offset_ms": 500, "duration_ms": 900 }
+      ],
+      "sfx": [
+        { "name": "alarm_clock", "trigger": "le réveil affiche 06:00", "start_offset_ms": 450, "duration_ms": 1800, "volume_db": -8 },
+        { "name": "impact", "trigger": "sursaut de l'avatar", "start_offset_ms": 520, "duration_ms": 250, "volume_db": -14 }
+      ]
+    },
+    {
+      "id": "alarm-montage",
+      "start": "00:09.000",
+      "end": "00:12.000",
+      "transcribed_text": "Chaque minute, une nouvelle alarme retentissait.",
+      "visual_action": "Montage très rapide de plusieurs réveils voxel qui apparaissent autour du lit, avec cadrages alternés et chiffres qui changent. L'avatar regarde à gauche puis à droite, dépassé par les alarmes.",
+      "camera": { "framing": "medium", "angle": "high_angle", "movement": "pan_right" },
+      "animation": [
+        { "target": "rangée de réveils", "effect": "enter", "easing": "back_out", "start_offset_ms": 100, "duration_ms": 500 },
+        { "target": "réveils successifs", "effect": "shake", "easing": "step", "start_offset_ms": 600, "duration_ms": 1800 }
+      ],
+      "on_screen_text": [
+        { "content": "1 MINUTE PLUS TARD", "kind": "label", "position": "top", "visual_style": "yellow_black_pill", "start_offset_ms": 100, "duration_ms": 1400 },
+        { "content": "Chaque minute, une nouvelle alarme retentissait.", "kind": "subtitle", "position": "lower_third", "visual_style": "white_black_stroke", "start_offset_ms": 200, "duration_ms": 2600 }
+      ],
+      "sfx": [
+        { "name": "digital_beep", "trigger": "chaque réveil apparaît", "start_offset_ms": 250, "duration_ms": 180, "volume_db": -15 },
+        { "name": "whoosh", "trigger": "enchaînement rapide des réveils", "start_offset_ms": 850, "duration_ms": 400, "volume_db": -17 }
+      ]
+    },
+    {
+      "id": "king-reveal",
+      "start": "00:12.000",
+      "end": "00:15.000",
+      "transcribed_text": "Et il est devenu le roi du réveil.",
+      "visual_action": "Retour sur l'avatar debout au centre de la chambre. La couronne descend sur sa tête ; les lumières s'allument et des étoiles dorées éclatent derrière lui. Terminer sur une pose héroï-comique lisible.",
+      "camera": { "framing": "medium", "angle": "low_angle", "movement": "pull_out" },
+      "animation": [
+        { "target": "couronne", "effect": "enter", "easing": "back_out", "start_offset_ms": 150, "duration_ms": 550 },
+        { "target": "particules dorées", "effect": "particle_burst", "easing": "ease_out", "start_offset_ms": 650, "duration_ms": 1100 },
+        { "target": "avatar", "effect": "hold", "easing": "linear", "start_offset_ms": 1500, "duration_ms": 1200 }
+      ],
+      "on_screen_text": [
+        { "content": "ROI DU RÉVEIL", "kind": "title", "position": "top", "visual_style": "yellow_black_pill", "start_offset_ms": 300, "duration_ms": 2200 },
+        { "content": "Et il est devenu le roi du réveil.", "kind": "subtitle", "position": "lower_third", "visual_style": "white_black_stroke", "start_offset_ms": 250, "duration_ms": 2400 }
+      ],
+      "sfx": [
+        { "name": "bell", "trigger": "la couronne se pose sur la tête", "start_offset_ms": 650, "duration_ms": 700, "volume_db": -12 },
+        { "name": "sparkle", "trigger": "éclat final des étoiles", "start_offset_ms": 800, "duration_ms": 900, "volume_db": -18 }
+      ]
+    }
+  ]
+}

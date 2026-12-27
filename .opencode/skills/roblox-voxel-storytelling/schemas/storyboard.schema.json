@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/storyboard.schema.json",
+  "title": "Roblox Voxel Storyboard",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "style", "video", "scenes"],
+  "properties": {
+    "version": { "const": "1.0" },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "visual_language", "pacing", "caption_rules", "color_palette", "recurring_motifs"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "visual_language": { "type": "string", "minLength": 1 },
+        "pacing": { "type": "string", "minLength": 1 },
+        "caption_rules": { "type": "string", "minLength": 1 },
+        "color_palette": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "recurring_motifs": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "video": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "fps", "duration_seconds"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "fps": { "type": "number", "exclusiveMinimum": 0 },
+        "duration_seconds": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/scene" }
+    }
+  },
+  "$defs": {
+    "timecode": {
+      "type": "string",
+      "pattern": "^[0-9]{2,}:[0-5][0-9]\\.[0-9]{3}$",
+      "description": "MM:SS.mmm"
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "start", "end", "transcribed_text", "visual_action", "camera", "animation", "on_screen_text", "sfx"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+        "start": { "$ref": "#/$defs/timecode" },
+        "end": { "$ref": "#/$defs/timecode" },
+        "transcribed_text": { "type": "string", "minLength": 1 },
+        "visual_action": { "type": "string", "minLength": 1 },
+        "camera": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["framing", "angle", "movement"],
+          "properties": {
+            "framing": { "enum": ["extreme_wide", "wide", "medium", "close_up", "detail"] },
+            "angle": { "enum": ["eye_level", "low_angle", "high_angle", "top_down", "pov"] },
+            "movement": { "enum": ["static", "push_in", "pull_out", "pan_left", "pan_right", "tilt_up", "tilt_down", "tracking", "handheld", "whip_pan", "orbit"] }
+          }
+        },
+        "animation": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["target", "effect", "easing", "start_offset_ms", "duration_ms"],
+            "properties": {
+              "target": { "type": "string", "minLength": 1 },
+              "effect": { "enum": ["enter", "exit", "scale", "rotate", "bounce", "shake", "glow", "particle_burst", "pop", "sway", "reveal", "hold"] },
+              "easing": { "enum": ["linear", "ease_in", "ease_out", "ease_in_out", "back_out", "elastic_out", "step"] },
+              "start_offset_ms": { "type": "integer", "minimum": 0 },
+              "duration_ms": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "on_screen_text": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["content", "kind", "position", "visual_style", "start_offset_ms", "duration_ms"],
+            "properties": {
+              "content": { "type": "string", "minLength": 1 },
+              "kind": { "enum": ["subtitle", "title", "label", "counter", "cta", "sound_word"] },
+              "position": { "enum": ["top", "upper_third", "center", "lower_third", "bottom"] },
+              "visual_style": { "enum": ["white_black_stroke", "yellow_black_pill", "red_digital", "white_glow", "multicolor_bold"] },
+              "start_offset_ms": { "type": "integer", "minimum": 0 },
+              "duration_ms": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "sfx": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "trigger", "start_offset_ms", "duration_ms", "volume_db"],
+            "properties": {
+              "name": { "enum": ["whoosh", "pop", "impact", "alarm_clock", "digital_beep", "sparkle", "riser", "bell", "record_scratch", "cartoon_bounce", "custom"] },
+              "trigger": { "type": "string", "minLength": 1 },
+              "start_offset_ms": { "type": "integer", "minimum": 0 },
+              "duration_ms": { "type": "integer", "minimum": 1 },
+              "volume_db": { "type": "number", "minimum": -60, "maximum": 6 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

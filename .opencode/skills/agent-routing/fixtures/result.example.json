@@ -1,0 +1,8 @@
+{
+  "task_id": "route-001",
+  "status": "success",
+  "summary": "Erreur reproduite et documentée.",
+  "artifacts": ["reports/route-001.md"],
+  "evidence": ["artifacts/app.log:line-42", "tests/reproduction.spec.ts"],
+  "unresolved": []
+}

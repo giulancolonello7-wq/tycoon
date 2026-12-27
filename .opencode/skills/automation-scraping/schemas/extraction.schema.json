@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "extraction.schema.json",
+  "title": "Authorized extraction export",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "collection_id",
+    "collected_at",
+    "method",
+    "records",
+    "errors"
+  ],
+  "properties": {
+    "collection_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "collected_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "method": {
+      "enum": [
+        "api",
+        "html",
+        "browser",
+        "ocr",
+        "manual_export"
+      ]
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_url",
+          "retrieved_at",
+          "data"
+        ],
+        "properties": {
+          "source_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "http_status": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "data": {
+            "type": "object"
+          },
+          "ocr_confidence": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_url",
+          "kind",
+          "message"
+        ],
+        "properties": {
+          "source_url": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "http",
+              "timeout",
+              "policy_block",
+              "parse",
+              "schema",
+              "other"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "retry_after_seconds": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
