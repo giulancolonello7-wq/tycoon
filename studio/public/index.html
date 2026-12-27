@@ -247,6 +247,16 @@
     $("btnAddScene").disabled = !state.storyboard;
   }
 
+  // ---------- contrat voice-timeline-align (alignement voix)
+  function alignSummary(d) {
+    const st = d && d.alignment_status, v = d && d.alignment_validation, meta = (d && d.alignment_meta) || {};
+    if (st === "valid") return `Contrat voice-timeline-align : VALIDE (${(v && v.output) || "validateur OK"})${d.alignment_path ? " — " + d.alignment_path : ""}\nMots : ${meta.word_timestamps || "?"}`;
+    if (st === "invalid") return `Contrat voice-timeline-align : INVALIDE\n${(v && v.output) || ""}`;
+    if (st === "unverified") return "Contrat voice-timeline-align : non vérifié (node ou validateur voice-timeline-align indisponible)";
+    if (st === "incomplete") return `Contrat voice-timeline-align : incomplet — ${(d.alignment_missing || []).join(" ; ")}`;
+    return "";
+  }
+
   // ---------- transcription
   $("btnTranscribe").addEventListener("click", async () => {
     if (!state.audio) return;
@@ -254,7 +264,7 @@
     setStatus("transcribeStatus", "Transcription en cours…");
     setBadge("transcribeBadge", "", "");
     try {
-      const data = await api("/api/transcribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ upload_id: state.audio.upload_id }) });
+      const data = await api("/api/transcribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ upload_id: state.audio.upload_id, music_upload_id: state.music && state.music.upload_id }) });
       state.transcription = data;
       $("narration").value = data.text || "";
       if (data.demo) {
@@ -264,6 +274,8 @@
         setBadge("transcribeBadge", data.mode, "ok");
         setStatus("transcribeStatus", `${data.message}\nLangue : ${data.language || "?"} — ${data.segments.length} segment(s) — ${fmtDur(data.duration_seconds)}`, "ok");
       }
+      const al = alignSummary(data);
+      if (al) $("transcribeStatus").textContent += "\n" + al;
       refreshButtons();
     } catch (e) {
       setStatus("transcribeStatus", "Échec transcription : " + e.message, "err");
@@ -284,6 +296,8 @@
       if (!payload.segments) payload.text = text;
     }
     payload.duration_seconds = (state.audio && state.audio.duration_seconds) || (state.transcription && state.transcription.duration_seconds) || 15;
+    payload.audio_upload_id = state.audio && state.audio.upload_id;
+    payload.music_upload_id = state.music && state.music.upload_id;
     $("btnStoryboard").disabled = true;
     setStatus("storyboardStatus", "Génération et validation du storyboard…");
     try {
@@ -291,9 +305,11 @@
       state.storyboard = data.storyboard;
       renderTable();
       const v = data.validation || {};
+      const al = alignSummary(data);
       if (v.ran && v.ok) { setBadge("storyboardBadge", "schéma validé", "ok"); setStatus("storyboardStatus", v.output, "ok"); }
       else if (v.ran) { setBadge("storyboardBadge", "schéma invalide", "err"); setStatus("storyboardStatus", v.output, "err"); }
       else { setBadge("storyboardBadge", "validation non exécutée", "warn"); setStatus("storyboardStatus", v.output || "validateur indisponible", "warn"); }
+      if (al) $("storyboardStatus").textContent += "\n" + al;
     } catch (e) {
       setStatus("storyboardStatus", "Échec storyboard : " + e.message, "err");
       setBadge("storyboardBadge", "échec", "err");

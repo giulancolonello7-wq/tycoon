@@ -6,16 +6,26 @@ Routes :
   GET  /api/health           -> disponibilité des outils (ffmpeg, ffprobe, node, Pillow, faster-whisper)
   GET  /api/skills           -> liste des skills présents dans ../.opencode/skills
   POST /api/upload           -> multipart/form-data (champ `audio` et/ou `music`) ou corps brut (?filename=&kind=)
-  POST /api/transcribe       -> {upload_id, language?} : faster-whisper si dispo, sinon mode démo explicite
-  POST /api/storyboard       -> {segments|text, duration_seconds?, skill?} : storyboard conforme au schéma roblox-voxel-storytelling
+  POST /api/transcribe       -> {upload_id, language?, music_upload_id?} : faster-whisper si dispo, sinon mode démo explicite
+                                + alignement `voice-timeline-align` (segments/mots/silences/cues + références)
+  POST /api/storyboard       -> {segments|text, duration_seconds?, skill?, audio_upload_id?, music_upload_id?}
+                                storyboard conforme au schéma roblox-voxel-storytelling + alignement `voice-timeline-align`
   POST /api/render           -> {storyboard, audio_upload_id?, music_upload_id?} : rendu FFmpeg 1080x1920 + vérif ffprobe
   GET  /output/<fichier>     -> vidéos rendues
 
+Contrat voix : les réponses de /api/transcribe et /api/storyboard embarquent `alignment` (schéma
+voice-timeline-align 1.0.0), `alignment_validation` (sortie du validateur Node du skill) et
+`alignment_status` (valid | invalid | unverified | incomplete). Les pistes source ne sont jamais
+ouvertes en écriture : `voice_track.content_modified=false`, `music_track.processing="none"`,
+`music_track.role="background"`. Si la voix ou la musique de référence manque, l'alignement est
+explicitement `incomplete` (aucune durée ni timbre inventés) et le storyboard reste produit.
+
 Aucun téléchargement automatique : si faster-whisper ou son modèle local ne sont pas disponibles,
-la transcription bascule en mode démo explicitement signalé (`demo: true`).
+la transcription bascule en mode démo explicite (`demo: true`).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import mimetypes
 import os
@@ -25,6 +35,7 @@ import subprocess
 import sys
 import threading
 import time
+import unicodedata
 import uuid
 from datetime import datetime, timezone
 from email.parser import BytesParser
@@ -39,9 +50,15 @@ SKILLS_DIR = REPO / ".opencode" / "skills"
 PUBLIC_DIR = ROOT / "public"
 DATA_DIR = ROOT / "data"
 UPLOAD_DIR = DATA_DIR / "uploads"
+ALIGN_DIR = DATA_DIR / "alignments"
 TMP_DIR = DATA_DIR / "tmp"
 OUTPUT_DIR = ROOT / "output"
 STORYBOARD_VALIDATOR = SKILLS_DIR / "roblox-voxel-storytelling" / "scripts" / "validate-storyboard.mjs"
+VOICE_SKILL_DIR = SKILLS_DIR / "voice-timeline-align"
+VOICE_ALIGNMENT_SCHEMA = VOICE_SKILL_DIR / "schemas" / "voice-alignment.schema.json"
+VOICE_ALIGNMENT_VALIDATOR = VOICE_SKILL_DIR / "scripts" / "validate-voice-alignment.mjs"
+VOICE_ALIGNMENT_CONTRACT = "voice-timeline-align@1.0.0"
+MIN_SILENCE_SECONDS = 0.2
 
 HOST = os.environ.get("STUDIO_HOST", "127.0.0.1")
 PORT = int(os.environ.get("STUDIO_PORT", "8000"))
@@ -52,7 +69,7 @@ FFPROBE = os.environ.get("FFPROBE", "ffprobe")
 NODE = os.environ.get("NODE", "node")
 DEFAULT_SKILL = "roblox-voxel-storytelling"
 
-for d in (UPLOAD_DIR, TMP_DIR, OUTPUT_DIR):
+for d in (UPLOAD_DIR, ALIGN_DIR, TMP_DIR, OUTPUT_DIR):
     d.mkdir(parents=True, exist_ok=True)
 
 _RENDER_LOCK = threading.Lock()
@@ -157,6 +174,316 @@ def _validate_storyboard(storyboard: dict) -> dict:
         tmp.unlink(missing_ok=True)
 
 
+# --------------------------------------------------------------------------- contrat voice-timeline-align
+def _find_optional_upload(payload: dict, key: str) -> Path | None:
+    uid = payload.get(key)
+    if not uid:
+        return None
+    path = _find_upload(uid)
+    if not path:
+        raise ValueError(f"{key} introuvable")
+    return path
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _align_ref(path: Path) -> str:
+    """Chemin de la source relatif au dossier des alignements (résolu par le validateur avec --check-files)."""
+    return Path(os.path.relpath(path, ALIGN_DIR)).as_posix()
+
+
+def _tc_to_seconds(timecode: str) -> float:
+    return round(int(timecode[:2]) * 60 + int(timecode[3:5]) + int(timecode[6:9]) / 1000.0, 3)
+
+
+def _norm_text(text: str) -> str:
+    """Même normalisation que le validateur : NFC + espaces + espace avant ponctuation retirée."""
+    t = unicodedata.normalize("NFC", str(text))
+    t = re.sub(r"\s+", " ", t).strip()
+    return re.sub(r"\s+([,.;:!?])", r"\1", t)
+
+
+def _place_words(tokens: list[str], candidate_words, start: float, end: float) -> tuple[list[dict], bool]:
+    """Timestamps de mots : ceux fournis s'ils sont cohérents (faster-whisper), sinon répartition uniforme signalée."""
+    n = len(tokens)
+    if n == 0 or end <= start:
+        return [], False
+    cand: list[tuple[str, float, float]] = []
+    if isinstance(candidate_words, list) and candidate_words:
+        for w in candidate_words:
+            if not isinstance(w, dict):
+                cand = []
+                break
+            wt = str(w.get("text") or "").strip()
+            try:
+                ws, we = float(w.get("start_seconds")), float(w.get("end_seconds"))
+            except (TypeError, ValueError):
+                cand = []
+                break
+            if wt:
+                cand.append((wt, ws, we))
+    if cand and " ".join(c[0] for c in cand) == " ".join(tokens):
+        placed: list[dict] = []
+        prev_end = start
+        ok = True
+        for wt, ws, we in cand:
+            ws = round(max(ws, prev_end, start), 3)
+            we = round(min(we, end), 3)
+            if we <= ws:
+                ok = False
+                break
+            placed.append({"text": wt, "start_seconds": ws, "end_seconds": we})
+            prev_end = we
+        if ok and len(placed) == n:
+            return placed, True
+    # répartition uniforme (timestamps synthétiques) : mots contigus, jamais chevauchants, confinés à [start, end]
+    if end - start < n * 0.001 - 1e-9:
+        return [], False
+    bounds = [round(start + (end - start) * k / n, 3) for k in range(n + 1)]
+    bounds[0], bounds[-1] = round(start, 3), round(end, 3)
+    placed = []
+    for k, token in enumerate(tokens):
+        if bounds[k + 1] <= bounds[k]:
+            return [], False
+        placed.append({"text": token, "start_seconds": bounds[k], "end_seconds": bounds[k + 1]})
+    return placed, False
+
+
+def _alignment_scenes_from_segments(segments: list[dict]) -> list[dict]:
+    """Scènes d'alignement depuis les segments de transcription (champs visuels encore à définir)."""
+    scenes = []
+    for s in segments or []:
+        try:
+            start, end = round(float(s.get("start", 0.0)), 3), round(float(s.get("end", 0.0)), 3)
+        except (TypeError, ValueError, AttributeError):
+            continue
+        text = str(s.get("text") or "").strip()
+        if not text or end <= start:
+            continue
+        scenes.append({
+            "start": start, "end": end, "text": text,
+            "words": s.get("words") if isinstance(s.get("words"), list) else None,
+            "visual_action": "À définir dans le storyboard (alignement voix seul).",
+            "camera": "À définir (non fourni par voice-timeline-align).",
+            "animation": "À définir (non fourni par voice-timeline-align).",
+            "on_screen_text": [{
+                "text": _wrap_words(text), "start_seconds": start, "end_seconds": end,
+                "style": "sous-titre par défaut à valider dans le storyboard",
+            }],
+            "sfx": [],
+        })
+    return scenes
+
+
+def _alignment_scenes_from_storyboard(storyboard: dict, words_by_text: dict[str, list]) -> list[dict]:
+    """Scènes d'alignement calquées sur les scènes du storyboard (mêmes bornes temporelles)."""
+    scenes = []
+    for sc in storyboard.get("scenes") or []:
+        start = _tc_to_seconds(sc.get("start", "00:00.000"))
+        end = _tc_to_seconds(sc.get("end", "00:00.000"))
+        text = str(sc.get("transcribed_text") or "").strip()
+        if not text or end <= start:
+            continue
+        cam = sc.get("camera") or {}
+        camera = f"{cam.get('framing', '?')} / {cam.get('angle', '?')} / {cam.get('movement', '?')}"
+        anims = sc.get("animation") or []
+        animation = "; ".join(
+            f"{a.get('target', '?')} {a.get('effect', '?')} "
+            f"({int(a.get('start_offset_ms', 0))}→{int(a.get('start_offset_ms', 0)) + int(a.get('duration_ms', 0))} ms)"
+            for a in anims) or "aucune animation"
+        texts = []
+        for t in sc.get("on_screen_text") or []:
+            content = str(t.get("content") or "").strip()
+            if not content:
+                continue
+            ts = round(max(start, start + int(t.get("start_offset_ms", 0) or 0) / 1000.0), 3)
+            te = round(min(end, ts + max(1, int(t.get("duration_ms", 0) or 0)) / 1000.0), 3)
+            if te <= ts:
+                continue
+            texts.append({
+                "text": content, "start_seconds": ts, "end_seconds": te,
+                "style": f"{t.get('kind', 'text')} / {t.get('position', 'lower_third')} / {t.get('visual_style', 'default')}",
+            })
+        scenes.append({
+            "start": start, "end": end, "text": text,
+            "words": words_by_text.get(_norm_text(text)),
+            "visual_action": str(sc.get("visual_action") or "").strip() or "Action visuelle à définir.",
+            "camera": camera, "animation": animation, "on_screen_text": texts, "sfx": [],
+        })
+    return scenes
+
+
+def _build_alignment(scenes: list[dict], *, video_duration: float, voice: Path | None, music: Path | None,
+                     demo: bool = False, word_hint: str | None = None) -> tuple[dict | None, list[str], dict]:
+    """Construit un document voice-timeline-align 1.0.0. Retourne (alignment | None, manques, méta)."""
+    missing: list[str] = []
+    voice_duration = _probe_duration(voice) if voice else None
+    music_duration = _probe_duration(music) if music else None
+    if voice is None:
+        missing.append("voice_track : aucune piste vocale fournie (référence audio requise par le contrat)")
+    elif voice_duration is None:
+        missing.append("voice_track.duration_seconds : durée de la voix inconnue (ffprobe sans réponse) — durée non inventée")
+    if music is None:
+        missing.append("music_track : aucune musique de référence fournie (le contrat exige la référence ; aucune durée inventée)")
+    elif music_duration is None:
+        missing.append("music_track.duration_seconds : durée de la musique inconnue (ffprobe sans réponse) — durée non inventée")
+    if missing:
+        return None, missing, {"contract": VOICE_ALIGNMENT_CONTRACT, "demo": demo, "word_timestamps": None, "missing": missing}
+    assert voice is not None and music is not None and voice_duration is not None and music_duration is not None
+
+    video_duration = round(max(float(video_duration or 0.0), float(voice_duration)), 3)
+    notes: list[str] = [word_hint] if word_hint else []
+    skipped: list[str] = []
+    dropped: list[str] = []
+    segments: list[dict] = []
+    words: list[dict] = []
+    seg_word_ids: list[list[str]] = []
+    used_real = used_synth = 0
+
+    for sc in scenes:
+        seg_start, seg_end = round(float(sc["start"]), 3), round(float(sc["end"]), 3)
+        text = str(sc["text"]).strip()
+        if not text or seg_end <= seg_start:
+            continue
+        if seg_start >= voice_duration - 1e-6:
+            skipped.append(f"{seg_start:.3f}–{seg_end:.3f} s : après la fin de la voix ({voice_duration:.3f} s), aucun mot à aligner")
+            continue
+        seg_end = min(seg_end, video_duration)
+        word_end_limit = round(min(seg_end, voice_duration), 3)
+        tokens = text.split()
+        placed, real = _place_words(tokens, sc.get("words"), seg_start, word_end_limit)
+        if not placed:
+            dropped.append(f"« {_wrap_words(text, 60)} » ({seg_start:.3f}–{word_end_limit:.3f} s) : impossible de placer des mots valides")
+            continue
+        seg_id = f"seg-{len(segments) + 1:03d}"
+        word_ids: list[str] = []
+        for w in placed:
+            wid = f"w{len(words) + 1:03d}"
+            words.append({"id": wid, "segment_id": seg_id, "start_seconds": w["start_seconds"],
+                          "end_seconds": w["end_seconds"], "text": w["text"]})
+            word_ids.append(wid)
+        if real:
+            used_real += 1
+        else:
+            used_synth += 1
+        seg_word_ids.append(word_ids)
+        segments.append({
+            "id": seg_id, "start_seconds": seg_start, "end_seconds": seg_end,
+            "transcript": " ".join(w["text"] for w in placed),
+            "visual_action": str(sc.get("visual_action") or "").strip() or "Action visuelle à définir.",
+            "camera": str(sc.get("camera") or "").strip() or "Cadrage à définir.",
+            "animation": str(sc.get("animation") or "").strip() or "Animation à définir.",
+            "on_screen_text": sc.get("on_screen_text") or [],
+            "sfx": [],
+        })
+
+    if dropped or not segments:
+        problems = dropped or ["aucune scène vocale exploitable pour l'alignement"]
+        return None, problems, {"contract": VOICE_ALIGNMENT_CONTRACT, "demo": demo, "word_timestamps": None, "missing": problems}
+
+    # silences : écarts entre mots consécutifs (jamais superposés à un mot)
+    silences: list[dict] = []
+
+    def add_silence(start: float, end: float, kind: str) -> None:
+        start, end = round(start, 3), round(end, 3)
+        if end - start + 1e-9 < MIN_SILENCE_SECONDS or end > video_duration + 1e-9 or start < 0 or end <= start:
+            return
+        silences.append({"id": f"sil-{len(silences) + 1:03d}", "start_seconds": start, "end_seconds": end, "kind": kind})
+
+    add_silence(0.0, words[0]["start_seconds"], "leading")
+    for a, b in zip(words, words[1:]):
+        add_silence(a["end_seconds"], b["start_seconds"], "natural_pause")
+    add_silence(words[-1]["end_seconds"], video_duration, "trailing")
+
+    # cues : recommandations de changement de scène dérivées des bornes voix (jamais un rendu audio)
+    cues = [{
+        "id": f"cue-{i:03d}", "type": "scene_change",
+        "start_seconds": segments[i]["start_seconds"], "end_seconds": segments[i]["end_seconds"],
+        "label": f"Changement de scène vers {segments[i]['id']}", "intensity": 0.5,
+        "word_ids": [seg_word_ids[i][0]],
+    } for i in range(1, len(segments))]
+
+    if used_real and used_synth:
+        provenance = "mixte : timestamps de mots fournis (faster-whisper) + répartition uniforme pour les autres scènes"
+    elif used_real:
+        provenance = "timestamps de mots fournis (faster-whisper, word_timestamps)"
+    else:
+        provenance = "mots répartis uniformément dans chaque scène (timestamps synthétiques — aucun word_timestamps fourni)"
+
+    alignment = {
+        "schema_version": "1.0.0",
+        "video_duration_seconds": video_duration,
+        "voice_track": {
+            "file": _align_ref(voice), "duration_seconds": round(voice_duration, 3),
+            "sha256": _sha256_file(voice), "content_modified": False,
+        },
+        "music_track": {
+            "file": _align_ref(music), "duration_seconds": round(music_duration, 3),
+            "sha256": _sha256_file(music), "role": "background", "processing": "none",
+        },
+        "segments": segments,
+        "words": words,
+        "silences": silences,
+        "cues": cues,
+    }
+    meta = {
+        "contract": VOICE_ALIGNMENT_CONTRACT, "demo": demo, "word_timestamps": provenance,
+        "voice_duration_seconds": round(voice_duration, 3), "music_duration_seconds": round(music_duration, 3),
+        "video_duration_seconds": video_duration, "skipped_scenes": skipped,
+        "notes": notes + [
+            "voice_track.content_modified=false ; music_track.role=background, processing=none : "
+            "références seules (hashes d'intégrité), aucune analyse ni altération des fichiers source.",
+            "silences et cues sont des recommandations dérivées des timestamps voix ; aucun mix audio n'est revendiqué ici.",
+        ],
+    }
+    return alignment, [], meta
+
+
+def _validate_alignment_file(path: Path) -> dict:
+    if not _tool(NODE) or not VOICE_ALIGNMENT_VALIDATOR.is_file():
+        return {"ran": False, "ok": None, "output": "node ou validateur voice-timeline-align introuvable — contrat non vérifié par script"}
+    try:
+        r = _run([NODE, str(VOICE_ALIGNMENT_VALIDATOR), str(path), "--check-files"], timeout=60)
+        return {
+            "ran": True, "ok": r.returncode == 0, "returncode": r.returncode,
+            "validator": str(VOICE_ALIGNMENT_VALIDATOR.relative_to(REPO)), "check_files": True,
+            "output": (r.stdout + r.stderr).strip()[:4000],
+        }
+    except Exception as exc:  # pragma: no cover
+        return {"ran": True, "ok": False, "output": f"échec exécution validateur : {exc}"}
+
+
+def _produce_alignment(scenes: list[dict], *, video_duration: float, voice: Path | None, music: Path | None,
+                       stem: str, demo: bool = False, word_hint: str | None = None) -> dict:
+    """Construit, enregistre dans data/alignements/, valide via le script du skill, et renvoie le bloc de réponse."""
+    alignment, missing, meta = _build_alignment(scenes, video_duration=video_duration, voice=voice, music=music,
+                                                demo=demo, word_hint=word_hint)
+    block = {
+        "alignment_contract": VOICE_ALIGNMENT_CONTRACT, "alignment_status": "incomplete",
+        "alignment": None, "alignment_validation": None, "alignment_path": None,
+        "alignment_missing": missing, "alignment_meta": meta,
+    }
+    if alignment is None:
+        return block
+    safe = re.sub(r"[^A-Za-z0-9_-]+", "_", stem)[:60] or "alignement"
+    path = ALIGN_DIR / f"alignment-{safe}.json"
+    path.write_text(json.dumps(alignment, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    validation = _validate_alignment_file(path)
+    ok = validation.get("ok")
+    block.update({
+        "alignment": alignment, "alignment_validation": validation, "alignment_missing": [],
+        "alignment_path": path.relative_to(REPO).as_posix(),
+        "alignment_status": "valid" if ok is True else ("unverified" if ok is None else "invalid"),
+    })
+    return block
+
+
 # --------------------------------------------------------------------------- transcription
 def _demo_transcription(duration: float, reason: str) -> dict:
     """Mode démo explicite : aucun contenu réel n'est inventé, texte neutre à remplacer."""
@@ -199,9 +526,23 @@ def _transcribe(audio: Path, language: str | None) -> dict:
         model = WhisperModel(model_path, device=os.environ.get("STUDIO_WHISPER_DEVICE", "cpu"),
                              compute_type=os.environ.get("STUDIO_WHISPER_COMPUTE", "int8"),
                              local_files_only=True)
-        seg_iter, info = model.transcribe(str(audio), language=language or None, vad_filter=True)
-        segments = [{"id": i, "start": round(float(s.start), 3), "end": round(float(s.end), 3), "text": s.text.strip()}
-                    for i, s in enumerate(seg_iter) if s.text and s.text.strip()]
+        # word_timestamps=True : nécessaires au contrat voice-timeline-align (mots horodatés, sans invention)
+        seg_iter, info = model.transcribe(str(audio), language=language or None, vad_filter=True, word_timestamps=True)
+        segments = []
+        for s in seg_iter:
+            text = (s.text or "").strip()
+            if not text:
+                continue
+            words = []
+            for w in list(getattr(s, "words", None) or []):
+                wt = (getattr(w, "word", "") or "").strip()
+                if not wt:
+                    continue
+                words.append({"text": wt, "start_seconds": round(float(w.start), 3), "end_seconds": round(float(w.end), 3)})
+            if words:
+                text = " ".join(w["text"] for w in words)
+            segments.append({"id": len(segments), "start": round(float(s.start), 3), "end": round(float(s.end), 3),
+                             "text": text, "words": words})
         if not segments:
             return _demo_transcription(duration or 15.0, "faster-whisper n'a produit aucun segment")
         return {
@@ -625,7 +966,10 @@ class Handler(BaseHTTPRequestHandler):
                     "faster_whisper": faster,
                     "whisper_model_env": bool(os.environ.get("STUDIO_WHISPER_MODEL", "").strip()),
                     "storyboard_validator": STORYBOARD_VALIDATOR.is_file(),
+                    "voice_alignment_validator": VOICE_ALIGNMENT_VALIDATOR.is_file(),
+                    "voice_alignment_schema": VOICE_ALIGNMENT_SCHEMA.is_file(),
                 },
+                "voice_alignment_contract": VOICE_ALIGNMENT_CONTRACT,
                 "mode_transcription": "faster-whisper" if (faster and os.environ.get("STUDIO_WHISPER_MODEL", "").strip()) else "demo",
             })
         if path.startswith("/output/"):
@@ -735,16 +1079,36 @@ class Handler(BaseHTTPRequestHandler):
         language = payload.get("language") or None
         if language is not None and not re.fullmatch(r"[a-zA-Z-]{2,10}", str(language)):
             raise ValueError("language invalide")
+        music = _find_optional_upload(payload, "music_upload_id")
         result = _transcribe(audio, language)
         result["upload_id"] = payload.get("upload_id")
+        # contrat voice-timeline-align : segments/mots/silences/cues + références voix & musique (pass-through)
+        scenes = _alignment_scenes_from_segments(result.get("segments") or [])
+        block = _produce_alignment(
+            scenes, video_duration=float(result.get("duration_seconds") or 0.0), voice=audio, music=music,
+            stem=str(payload.get("upload_id") or "transcribe"), demo=bool(result.get("demo")),
+            word_hint=("mode démo explicite : timestamps de mots répartis uniformément sur les segments factices — "
+                       "à refaire avec un modèle local (STUDIO_WHISPER_MODEL)") if result.get("demo") else None)
+        result.update(block)
         return self._json(200, result)
 
     def _handle_storyboard(self):
         payload = self._read_json()
+        audio = _find_optional_upload(payload, "audio_upload_id")
+        music = _find_optional_upload(payload, "music_upload_id")
         storyboard = _build_storyboard(payload)
         validation = _validate_storyboard(storyboard)
+        # mots horodatés fournis par l'appelant (ex. sortie de /api/transcribe réelle), indexés par texte de segment
+        words_by_text: dict[str, list] = {}
+        for s in payload.get("segments") or []:
+            if isinstance(s, dict) and s.get("text") and isinstance(s.get("words"), list) and s["words"]:
+                words_by_text[_norm_text(str(s["text"]))] = s["words"]
+        scenes = _alignment_scenes_from_storyboard(storyboard, words_by_text)
+        block = _produce_alignment(
+            scenes, video_duration=float(storyboard["video"]["duration_seconds"]), voice=audio, music=music,
+            stem=f"{audio.stem.split('__')[0]}-storyboard" if audio else "storyboard-sans-audio")
         return self._json(200, {"storyboard": storyboard, "validation": validation,
-                                "skill": payload.get("skill") or DEFAULT_SKILL})
+                                "skill": payload.get("skill") or DEFAULT_SKILL, **block})
 
     def _handle_render(self):
         payload = self._read_json()
