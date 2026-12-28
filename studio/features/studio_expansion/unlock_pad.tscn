@@ -1,0 +1,54 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://features/studio_expansion/unlock_pad.gd" id="1_pad"]
+
+[sub_resource type="BoxShape3D" id="Shape_pad"]
+size = Vector3(2.0, 0.2, 2.0)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pad"]
+albedo_color = Color(0.956863, 0.956863, 0.964706, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="Mesh_pad"]
+material = SubResource("Mat_pad")
+size = Vector3(2.0, 0.06, 2.0)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pad_strip"]
+albedo_color = Color(1, 0.768627, 0, 1)
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="Mesh_pad_strip"]
+material = SubResource("Mat_pad_strip")
+size = Vector3(2.15, 0.04, 0.16)
+
+[node name="UnlockPad" type="Area3D" groups=["unlock_pad"]]
+collision_layer = 16
+collision_mask = 2
+monitoring = true
+script = ExtResource("1_pad")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("Shape_pad")
+
+[node name="PadMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+mesh = SubResource("Mesh_pad")
+
+[node name="StripFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 1.0)
+mesh = SubResource("Mesh_pad_strip")
+
+[node name="StripBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -1.0)
+mesh = SubResource("Mesh_pad_strip")
+
+[node name="PadLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+pixel_size = 0.0035
+billboard = 1
+text = "Débloquer"
+font_size = 48
+modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)
+outline_size = 6
+outline_modulate = Color(0.956863, 0.956863, 0.964706, 1)

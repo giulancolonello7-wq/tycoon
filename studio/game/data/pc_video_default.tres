@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PCSessionConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/pc_session_config.gd" id="1_pc_cfg"]
+
+[resource]
+script = ExtResource("1_pc_cfg")
+mode_id = &"VIDEO"
+progress_seconds = 6.0
+editing_seconds = 6.0
+minimum_views = 80
+maximum_views = 240
+money_per_1000_views = 150.0
+subscribers_per_1000_views = 10.0
+minimum_subscribers_per_session = 2
+quality_multiplier_cap = 1.0

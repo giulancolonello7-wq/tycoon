@@ -1,0 +1,523 @@
+[gd_scene load_steps=34 format=3]
+
+[ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/player/player_3d.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud_main.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://features/creator_pc/creator_pc.tscn" id="4_pc"]
+[ext_resource type="PackedScene" path="res://features/cash_circuit/central_cash_box_1d.tscn" id="5_box"]
+[ext_resource type="PackedScene" path="res://features/cash_circuit/cash_circuit_controller.tscn" id="6_circuit"]
+[ext_resource type="PackedScene" path="res://features/studio_expansion/unlock_pad.tscn" id="7_pad"]
+[ext_resource type="Script" path="res://features/progression/trophy_milestone_service.gd" id="8_trophy"]
+[ext_resource type="PackedScene" path="res://assets/characters/voxel_scout.glb" id="9_glb_scout"]
+[ext_resource type="PackedScene" path="res://assets/decor/town_bus_stop.glb" id="10_glb_bus_stop"]
+[ext_resource type="PackedScene" path="res://assets/decor/town_restaurant.glb" id="11_glb_restaurant"]
+[ext_resource type="PackedScene" path="res://assets/environments/house_bedroom.glb" id="12_glb_house_bedroom"]
+[ext_resource type="PackedScene" path="res://assets/environments/house_candy.glb" id="13_glb_house_candy"]
+[ext_resource type="PackedScene" path="res://assets/environments/house_dark.glb" id="14_glb_house_dark"]
+[ext_resource type="PackedScene" path="res://assets/cash_circuit/central_cash_box.glb" id="15_glb_cash_box"]
+
+[sub_resource type="Environment" id="Env_studio"]
+background_mode = 1
+background_color = Color(0.0431373, 0.0470588, 0.054902, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.956863, 0.956863, 0.964706, 1)
+ambient_light_energy = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Mat_floor"]
+albedo_color = Color(0.113725, 0.113725, 0.12549, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_floor"]
+material = SubResource("Mat_floor")
+size = Vector3(30, 0.5, 30)
+
+[sub_resource type="BoxShape3D" id="Shape_floor"]
+size = Vector3(30, 0.5, 30)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pad"]
+albedo_color = Color(1, 0.768627, 0, 1)
+roughness = 0.45
+emission_enabled = true
+emission = Color(1, 0.768627, 0, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="CylinderMesh" id="Mesh_pad"]
+material = SubResource("Mat_pad")
+top_radius = 1.2
+bottom_radius = 1.2
+height = 0.06
+radial_segments = 32
+
+[sub_resource type="BoxShape3D" id="Shape_pad"]
+size = Vector3(2.2, 0.2, 2.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_accent"]
+albedo_color = Color(0.956863, 0.956863, 0.964706, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="Mesh_backwall"]
+material = SubResource("Mat_accent")
+size = Vector3(30, 4, 0.4)
+
+[sub_resource type="BoxMesh" id="Mesh_pedestal_plinth"]
+material = SubResource("Mat_floor")
+size = Vector3(0.9, 1.1, 0.9)
+
+[sub_resource type="SphereMesh" id="Mesh_trophy_orb"]
+material = SubResource("Mat_pad")
+radius = 0.28
+height = 0.56
+
+[sub_resource type="BoxMesh" id="Mesh_exp_sign"]
+material = SubResource("Mat_pad")
+size = Vector3(2.4, 0.7, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_exp_desk"]
+material = SubResource("Mat_floor")
+size = Vector3(2.2, 0.8, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_exp_shelf"]
+material = SubResource("Mat_accent")
+size = Vector3(2.2, 0.35, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_exp_camera"]
+material = SubResource("Mat_pad")
+size = Vector3(0.9, 0.24, 0.24)
+
+[sub_resource type="BoxMesh" id="Mesh_exp_car_body"]
+material = SubResource("Mat_pad")
+size = Vector3(2.2, 0.55, 3.8)
+
+[sub_resource type="BoxMesh" id="Mesh_exp_car_cabin"]
+material = SubResource("Mat_floor")
+size = Vector3(1.8, 0.45, 1.9)
+
+[sub_resource type="CapsuleMesh" id="Mesh_exp_npc"]
+material = SubResource("Mat_accent")
+radius = 0.28
+height = 1.25
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_studio")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, 0.40558, -0.40558, 0, 0.707107, 0.707107, 0.573576, -0.579228, 0.579228, 0, 6, 0)
+light_color = Color(1, 0.956863, 0.878431, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="PCNeonLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 1.4, 1.9)
+light_color = Color(1, 0.768627, 0, 1)
+light_energy = 0.8
+omni_range = 5.0
+
+[node name="StudioFloor" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="FloorShape" type="CollisionShape3D" parent="StudioFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+shape = SubResource("Shape_floor")
+
+[node name="FloorMesh" type="MeshInstance3D" parent="StudioFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("Mesh_floor")
+
+[node name="BackWall" type="MeshInstance3D" parent="StudioFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -14)
+mesh = SubResource("Mesh_backwall")
+
+[node name="ClaimPad" type="Area3D" parent="." groups=["claim_pad", "interactable"]]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 1.5)
+collision_layer = 128
+collision_mask = 2
+monitoring = true
+
+[node name="PadShape" type="CollisionShape3D" parent="ClaimPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("Shape_pad")
+
+[node name="PadMesh" type="MeshInstance3D" parent="ClaimPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+mesh = SubResource("Mesh_pad")
+
+[node name="PadLabel" type="Label3D" parent="ClaimPad"]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 0.12, 0)
+pixel_size = 0.006
+text = "CLAIM PAD"
+font_size = 48
+modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)
+
+[node name="CentralCashBox1D" parent="." instance=ExtResource("5_box")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.9)
+
+[node name="GlbVisual" type="Node3D" parent="CentralCashBox1D"]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 0, 0, 0)
+
+[node name="SmokeMesh" parent="CentralCashBox1D/GlbVisual" instance=ExtResource("15_glb_cash_box")]
+
+[node name="CashCircuit" parent="." instance=ExtResource("6_circuit")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+
+[node name="TrophyMilestoneService" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("8_trophy")
+
+[node name="TrophyPedestals" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Trophy_10k" type="Node3D" parent="TrophyPedestals"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -10.5)
+
+[node name="Plinth" type="MeshInstance3D" parent="TrophyPedestals/Trophy_10k"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Mesh_pedestal_plinth")
+
+[node name="Cap" type="MeshInstance3D" parent="TrophyPedestals/Trophy_10k"]
+transform = Transform3D(0.85, 0, 0, 0, 0.15, 0, 0, 0, 0.85, 0, 1.17, 0)
+mesh = SubResource("Mesh_pedestal_plinth")
+
+[node name="TrophyOrb" type="MeshInstance3D" parent="TrophyPedestals/Trophy_10k"]
+transform = Transform3D(1.15, 0, 0, 0, 1.35, 0, 0, 0, 1.15, 0, 1.65, 0)
+mesh = SubResource("Mesh_trophy_orb")
+
+[node name="Label" type="Label3D" parent="TrophyPedestals/Trophy_10k"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+pixel_size = 0.004
+billboard = 1
+text = "TROPHÉE 10K"
+font_size = 48
+modulate = Color(1, 0.768627, 0, 1)
+outline_size = 6
+outline_modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)
+
+[node name="Trophy_100k" type="Node3D" parent="TrophyPedestals"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -10.5)
+
+[node name="Plinth" type="MeshInstance3D" parent="TrophyPedestals/Trophy_100k"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Mesh_pedestal_plinth")
+
+[node name="Cap" type="MeshInstance3D" parent="TrophyPedestals/Trophy_100k"]
+transform = Transform3D(0.85, 0, 0, 0, 0.15, 0, 0, 0, 0.85, 0, 1.17, 0)
+mesh = SubResource("Mesh_pedestal_plinth")
+
+[node name="TrophyOrb" type="MeshInstance3D" parent="TrophyPedestals/Trophy_100k"]
+transform = Transform3D(1.15, 0, 0, 0, 1.35, 0, 0, 0, 1.15, 0, 1.65, 0)
+mesh = SubResource("Mesh_trophy_orb")
+
+[node name="Label" type="Label3D" parent="TrophyPedestals/Trophy_100k"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+pixel_size = 0.004
+billboard = 1
+text = "TROPHÉE 100K"
+font_size = 48
+modulate = Color(1, 0.768627, 0, 1)
+outline_size = 6
+outline_modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)
+
+[node name="Trophy_1m" type="Node3D" parent="TrophyPedestals"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -10.5)
+
+[node name="Plinth" type="MeshInstance3D" parent="TrophyPedestals/Trophy_1m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Mesh_pedestal_plinth")
+
+[node name="Cap" type="MeshInstance3D" parent="TrophyPedestals/Trophy_1m"]
+transform = Transform3D(0.85, 0, 0, 0, 0.15, 0, 0, 0, 0.85, 0, 1.17, 0)
+mesh = SubResource("Mesh_pedestal_plinth")
+
+[node name="TrophyOrb" type="MeshInstance3D" parent="TrophyPedestals/Trophy_1m"]
+transform = Transform3D(1.15, 0, 0, 0, 1.35, 0, 0, 0, 1.15, 0, 1.65, 0)
+mesh = SubResource("Mesh_trophy_orb")
+
+[node name="Label" type="Label3D" parent="TrophyPedestals/Trophy_1m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+pixel_size = 0.004
+billboard = 1
+text = "TROPHÉE 1M"
+font_size = 48
+modulate = Color(1, 0.768627, 0, 1)
+outline_size = 6
+outline_modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)
+
+[node name="Trophy_10m" type="Node3D" parent="TrophyPedestals"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -10.5)
+
+[node name="Plinth" type="MeshInstance3D" parent="TrophyPedestals/Trophy_10m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Mesh_pedestal_plinth")
+
+[node name="Cap" type="MeshInstance3D" parent="TrophyPedestals/Trophy_10m"]
+transform = Transform3D(0.85, 0, 0, 0, 0.15, 0, 0, 0, 0.85, 0, 1.17, 0)
+mesh = SubResource("Mesh_pedestal_plinth")
+
+[node name="TrophyOrb" type="MeshInstance3D" parent="TrophyPedestals/Trophy_10m"]
+transform = Transform3D(1.15, 0, 0, 0, 1.35, 0, 0, 0, 1.15, 0, 1.65, 0)
+mesh = SubResource("Mesh_trophy_orb")
+
+[node name="Label" type="Label3D" parent="TrophyPedestals/Trophy_10m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+pixel_size = 0.004
+billboard = 1
+text = "TROPHÉE 10M"
+font_size = 48
+modulate = Color(1, 0.768627, 0, 1)
+outline_size = 6
+outline_modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)
+
+[node name="Trophy_50m" type="Node3D" parent="TrophyPedestals"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -10.5)
+
+[node name="Plinth" type="MeshInstance3D" parent="TrophyPedestals/Trophy_50m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Mesh_pedestal_plinth")
+
+[node name="Cap" type="MeshInstance3D" parent="TrophyPedestals/Trophy_50m"]
+transform = Transform3D(0.85, 0, 0, 0, 0.15, 0, 0, 0, 0.85, 0, 1.17, 0)
+mesh = SubResource("Mesh_pedestal_plinth")
+
+[node name="TrophyOrb" type="MeshInstance3D" parent="TrophyPedestals/Trophy_50m"]
+transform = Transform3D(1.15, 0, 0, 0, 1.35, 0, 0, 0, 1.15, 0, 1.65, 0)
+mesh = SubResource("Mesh_trophy_orb")
+
+[node name="Label" type="Label3D" parent="TrophyPedestals/Trophy_50m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+pixel_size = 0.004
+billboard = 1
+text = "TROPHÉE 50M"
+font_size = 48
+modulate = Color(1, 0.768627, 0, 1)
+outline_size = 6
+outline_modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)
+
+[node name="Trophy_100m" type="Node3D" parent="TrophyPedestals"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -10.5)
+
+[node name="Plinth" type="MeshInstance3D" parent="TrophyPedestals/Trophy_100m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Mesh_pedestal_plinth")
+
+[node name="Cap" type="MeshInstance3D" parent="TrophyPedestals/Trophy_100m"]
+transform = Transform3D(0.85, 0, 0, 0, 0.15, 0, 0, 0, 0.85, 0, 1.17, 0)
+mesh = SubResource("Mesh_pedestal_plinth")
+
+[node name="TrophyOrb" type="MeshInstance3D" parent="TrophyPedestals/Trophy_100m"]
+transform = Transform3D(1.15, 0, 0, 0, 1.35, 0, 0, 0, 1.15, 0, 1.65, 0)
+mesh = SubResource("Mesh_trophy_orb")
+
+[node name="Label" type="Label3D" parent="TrophyPedestals/Trophy_100m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+pixel_size = 0.004
+billboard = 1
+text = "TROPHÉE 100M"
+font_size = 48
+modulate = Color(1, 0.768627, 0, 1)
+outline_size = 6
+outline_modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)
+
+[node name="ExpansionDecor" type="Node3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -0.4)
+
+[node name="NeonSign" type="MeshInstance3D" parent="ExpansionDecor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -0.6)
+mesh = SubResource("Mesh_exp_sign")
+
+[node name="Shelf" type="MeshInstance3D" parent="ExpansionDecor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.6)
+mesh = SubResource("Mesh_exp_shelf")
+
+[node name="ShelfOrbLeft" type="MeshInstance3D" parent="ExpansionDecor"]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -0.6, 1.05, -0.6)
+mesh = SubResource("Mesh_trophy_orb")
+
+[node name="ShelfOrbRight" type="MeshInstance3D" parent="ExpansionDecor"]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0.6, 0.95, -0.6)
+mesh = SubResource("Mesh_trophy_orb")
+
+[node name="Label" type="Label3D" parent="ExpansionDecor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -0.55)
+pixel_size = 0.004
+billboard = 1
+text = "DÉCO STUDIO"
+font_size = 52
+modulate = Color(0.956863, 0.956863, 0.964706, 1)
+outline_size = 6
+outline_modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)
+
+[node name="TownBusStop" parent="ExpansionDecor" instance=ExtResource("10_glb_bus_stop")]
+transform = Transform3D(0.65, 0, 0, 0, 0.65, 0, 0, 0, 0.65, -1.4, 0, -2.1)
+
+[node name="HouseCandy" parent="ExpansionDecor" instance=ExtResource("13_glb_house_candy")]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 1.7, 0, -2.0)
+
+[node name="ExpansionSecurity" type="Node3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -4.5)
+
+[node name="Console" type="MeshInstance3D" parent="ExpansionSecurity"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+mesh = SubResource("Mesh_exp_desk")
+
+[node name="Monitor" type="MeshInstance3D" parent="ExpansionSecurity"]
+transform = Transform3D(0.55, 0, 0, 0, 0.6, 0, 0, 0, 0.3, 0, 1.35, 0)
+mesh = SubResource("Mesh_exp_sign")
+
+[node name="CameraBar" type="MeshInstance3D" parent="ExpansionSecurity"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, -0.4)
+mesh = SubResource("Mesh_exp_camera")
+
+[node name="Label" type="Label3D" parent="ExpansionSecurity"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, -0.4)
+pixel_size = 0.004
+billboard = 1
+text = "SÉCURITÉ"
+font_size = 52
+modulate = Color(1, 0.768627, 0, 1)
+outline_size = 6
+outline_modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)
+
+[node name="HouseDark" parent="ExpansionSecurity" instance=ExtResource("14_glb_house_dark")]
+transform = Transform3D(0.24, 0, 0, 0, 0.24, 0, 0, 0, 0.24, -2.2, 0, -0.2)
+
+[node name="ExpansionNpc" type="Node3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -4.5)
+
+[node name="Counter" type="MeshInstance3D" parent="ExpansionNpc"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -0.6)
+mesh = SubResource("Mesh_exp_desk")
+
+[node name="NpcLeft" type="MeshInstance3D" parent="ExpansionNpc"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.65, 0.3)
+mesh = SubResource("Mesh_exp_npc")
+
+[node name="NpcLeftHead" type="MeshInstance3D" parent="ExpansionNpc"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.48, 0.3)
+mesh = SubResource("Mesh_trophy_orb")
+
+[node name="NpcCenter" type="MeshInstance3D" parent="ExpansionNpc"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0.55)
+mesh = SubResource("Mesh_exp_npc")
+
+[node name="NpcCenterHead" type="MeshInstance3D" parent="ExpansionNpc"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.48, 0.55)
+mesh = SubResource("Mesh_trophy_orb")
+
+[node name="NpcRight" type="MeshInstance3D" parent="ExpansionNpc"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.65, 0.3)
+mesh = SubResource("Mesh_exp_npc")
+
+[node name="NpcRightHead" type="MeshInstance3D" parent="ExpansionNpc"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.48, 0.3)
+mesh = SubResource("Mesh_trophy_orb")
+
+[node name="Label" type="Label3D" parent="ExpansionNpc"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, -0.5)
+pixel_size = 0.004
+billboard = 1
+text = "ESPACE ÉQUIPE"
+font_size = 52
+modulate = Color(0.956863, 0.956863, 0.964706, 1)
+outline_size = 6
+outline_modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)
+
+[node name="VoxelScout" parent="ExpansionNpc" instance=ExtResource("9_glb_scout")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 3.0, 0, 0.4)
+
+[node name="HouseBedroom" parent="ExpansionNpc" instance=ExtResource("12_glb_house_bedroom")]
+transform = Transform3D(0.22, 0, 0, 0, 0.22, 0, 0, 0, 0.22, -1.8, 0, -2.0)
+
+[node name="ExpansionVehicle" type="Node3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0, 0.2)
+
+[node name="CarBody" type="MeshInstance3D" parent="ExpansionVehicle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("Mesh_exp_car_body")
+
+[node name="CarCabin" type="MeshInstance3D" parent="ExpansionVehicle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, -0.1)
+mesh = SubResource("Mesh_exp_car_cabin")
+
+[node name="Label" type="Label3D" parent="ExpansionVehicle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 0)
+pixel_size = 0.004
+billboard = 1
+text = "SHOWROOM VÉHICULE"
+font_size = 52
+modulate = Color(1, 0.768627, 0, 1)
+outline_size = 6
+outline_modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)
+
+[node name="TownRestaurant" parent="ExpansionVehicle" instance=ExtResource("11_glb_restaurant")]
+transform = Transform3D(0.25, 0, 0, 0, 0.25, 0, 0, 0, 0.25, 0.4, 0, -3.4)
+
+[node name="UnlockPadDecor" parent="." instance=ExtResource("7_pad")]
+unique_name_in_owner = true
+collision_layer = 32768
+collision_mask = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, 1.8)
+pad_id = &"decor_pack"
+unlock_id = &"decor_pack"
+cost_money = 900
+label_text = "Pack déco"
+target_paths = PackedStringArray("../ExpansionDecor")
+
+[node name="UnlockPadSecurity" parent="." instance=ExtResource("7_pad")]
+unique_name_in_owner = true
+collision_layer = 32768
+collision_mask = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0, -4.5)
+pad_id = &"security_pack"
+unlock_id = &"security_pack"
+cost_money = 500
+label_text = "Pack sécurité"
+target_paths = PackedStringArray("../ExpansionSecurity")
+
+[node name="UnlockPadNpc" parent="." instance=ExtResource("7_pad")]
+unique_name_in_owner = true
+collision_layer = 32768
+collision_mask = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0, -4.5)
+pad_id = &"npc_pack"
+unlock_id = &"npc_pack"
+cost_money = 2500
+label_text = "Espace équipe"
+target_paths = PackedStringArray("../ExpansionNpc")
+
+[node name="UnlockPadVehicle" parent="." instance=ExtResource("7_pad")]
+unique_name_in_owner = true
+collision_layer = 32768
+collision_mask = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, 1.8)
+pad_id = &"vehicle_pack"
+unlock_id = &"vehicle_pack"
+cost_money = 8000
+label_text = "Showroom véhicule"
+target_paths = PackedStringArray("../ExpansionVehicle")
+
+[node name="CreatorPC" parent="." instance=ExtResource("4_pc")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, 1.2)
+
+[node name="Player3D" parent="." instance=ExtResource("2_player")]
+unique_name_in_owner = true
+collision_layer = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 4.5)
+
+[node name="HudMain" parent="." instance=ExtResource("3_hud")]

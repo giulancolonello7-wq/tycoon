@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TycoonCatalogItem" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/tycoon_catalog_resources.gd" id="1_catalog"]
+
+[resource]
+script = ExtResource("1_catalog")
+item_id = &"trophy_10k"
+tier_id = &"10k"
+display_name = "Trophée 10K"
+category = "trophy"
+cost_money = 0
+subscriber_threshold = 10000
+npc_id = &"first_fan"
+bonus_kind = &"content_quality"
+bonus_value = 0.0
+description = "10K abonnés — première fan visiteuse, cosmétique."

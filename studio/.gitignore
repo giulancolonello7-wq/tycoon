@@ -1,4 +1,9 @@
 __pycache__/
 *.pyc
-data/
+/data/
 output/
+/.godot/
+/build/
+*.bak
+*.blend1
+/fixtures/*.import

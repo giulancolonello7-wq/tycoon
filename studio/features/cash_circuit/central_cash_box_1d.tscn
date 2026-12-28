@@ -1,0 +1,51 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://features/cash_circuit/central_cash_box_1d.gd" id="1_box"]
+
+[sub_resource type="BoxShape3D" id="Shape_box"]
+size = Vector3(1.2, 1.0, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_box_body"]
+albedo_color = Color(0.0666667, 0.0666667, 0.0666667, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="Mesh_box_body"]
+material = SubResource("Mat_box_body")
+size = Vector3(1.2, 1.0, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_box_button"]
+albedo_color = Color(1, 0.768627, 0, 1)
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="Mesh_box_button"]
+material = SubResource("Mat_box_button")
+size = Vector3(0.46, 0.1, 0.36)
+
+[node name="CentralCashBox1D" type="Node3D" groups=["interactable"]]
+script = ExtResource("1_box")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("Shape_box")
+
+[node name="BodyMesh" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("Mesh_box_body")
+
+[node name="Button" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.06, 0)
+mesh = SubResource("Mesh_box_button")
+
+[node name="PriceLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+pixel_size = 0.005
+billboard = 1
+text = "$1"
+font_size = 64
+modulate = Color(1, 0.768627, 0, 1)
+outline_size = 8
+outline_modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)

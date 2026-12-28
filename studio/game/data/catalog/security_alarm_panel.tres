@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TycoonCatalogItem" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/tycoon_catalog_resources.gd" id="1_catalog"]
+
+[resource]
+script = ExtResource("1_catalog")
+item_id = &"alarm_panel"
+tier_id = &""
+display_name = "Panneau alarme"
+category = "security"
+cost_money = 2500
+subscriber_threshold = 0
+npc_id = &""
+bonus_kind = &"none"
+bonus_value = 0.0
+description = "Active le retour alarme/UI."

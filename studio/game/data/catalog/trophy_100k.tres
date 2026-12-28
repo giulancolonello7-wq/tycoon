@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TycoonCatalogItem" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/tycoon_catalog_resources.gd" id="1_catalog"]
+
+[resource]
+script = ExtResource("1_catalog")
+item_id = &"trophy_100k"
+tier_id = &"100k"
+display_name = "Trophée 100K"
+category = "trophy"
+cost_money = 0
+subscriber_threshold = 100000
+npc_id = &"community_assistant"
+bonus_kind = &"content_quality"
+bonus_value = 0.02
+description = "100K abonnés — assistant communauté, +2% qualité."

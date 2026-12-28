@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TycoonCatalogItem" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/tycoon_catalog_resources.gd" id="1_catalog"]
+
+[resource]
+script = ExtResource("1_catalog")
+item_id = &"npc_first_fan"
+tier_id = &"10k"
+display_name = "Première fan"
+category = "npc"
+cost_money = 0
+subscriber_threshold = 0
+npc_id = &"first_fan"
+bonus_kind = &"none"
+bonus_value = 0.0
+description = "Visiteur débloqué à 10K abonnés."

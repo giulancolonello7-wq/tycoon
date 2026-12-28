@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TycoonCatalogItem" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/tycoon_catalog_resources.gd" id="1_catalog"]
+
+[resource]
+script = ExtResource("1_catalog")
+item_id = &"trophy_100m"
+tier_id = &"100m"
+display_name = "Trophée 100M"
+category = "trophy"
+cost_money = 0
+subscriber_threshold = 100000000
+npc_id = &"legend"
+bonus_kind = &"cosmetic"
+bonus_value = 0.0
+description = "100M abonnés — légende, effet cosmétique premium."

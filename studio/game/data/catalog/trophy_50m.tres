@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TycoonCatalogItem" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/tycoon_catalog_resources.gd" id="1_catalog"]
+
+[resource]
+script = ExtResource("1_catalog")
+item_id = &"trophy_50m"
+tier_id = &"50m"
+display_name = "Trophée 50M"
+category = "trophy"
+cost_money = 0
+subscriber_threshold = 50000000
+npc_id = &"vip_guest"
+bonus_kind = &"machine_bill_value"
+bonus_value = 0.05
+description = "50M abonnés — invité VIP, +5% valeur billets machine."

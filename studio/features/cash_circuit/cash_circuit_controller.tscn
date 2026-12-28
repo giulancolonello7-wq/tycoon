@@ -1,0 +1,211 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://features/cash_circuit/cash_circuit_controller.gd" id="1_circuit"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_body"]
+albedo_color = Color(0.0666667, 0.0666667, 0.0666667, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="Mesh_body"]
+material = SubResource("Mat_body")
+size = Vector3(4.2, 0.6, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_body"]
+size = Vector3(5.2, 1.6, 2.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_belt"]
+albedo_color = Color(0.14902, 0.14902, 0.156863, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="Mesh_belt"]
+material = SubResource("Mat_belt")
+size = Vector3(4.0, 0.12, 1.0)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pipe"]
+albedo_color = Color(0.956863, 0.956863, 0.964706, 1)
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="Mesh_pipe_segment"]
+material = SubResource("Mat_pipe")
+size = Vector3(0.16, 0.8, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="Mat_nozzle"]
+albedo_color = Color(1, 0.768627, 0, 1)
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="Mesh_nozzle"]
+material = SubResource("Mat_nozzle")
+size = Vector3(0.3, 0.14, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="Mat_collector"]
+albedo_color = Color(0.956863, 0.956863, 0.964706, 1)
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="Mesh_collector"]
+material = SubResource("Mat_collector")
+size = Vector3(0.9, 0.8, 0.9)
+
+[sub_resource type="BoxMesh" id="Mesh_reservoir"]
+material = SubResource("Mat_body")
+size = Vector3(1.0, 0.7, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_panel"]
+albedo_color = Color(0.0666667, 0.0666667, 0.0666667, 1)
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="Mesh_panel"]
+material = SubResource("Mat_panel")
+size = Vector3(1.7, 0.55, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pad"]
+albedo_color = Color(1, 0.768627, 0, 1)
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="Mesh_pad"]
+material = SubResource("Mat_pad")
+size = Vector3(2.0, 0.06, 2.0)
+
+[sub_resource type="BoxShape3D" id="Shape_pad"]
+size = Vector3(2.0, 0.2, 2.0)
+
+[node name="CashCircuit" type="Node3D" groups=["interactable"]]
+script = ExtResource("1_circuit")
+
+[node name="Base" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Base"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.8, -0.1)
+shape = SubResource("Shape_body")
+
+[node name="BodyMesh" type="MeshInstance3D" parent="Base"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.3, -0.3)
+mesh = SubResource("Mesh_body")
+
+[node name="Belt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0.4)
+mesh = SubResource("Mesh_belt")
+
+[node name="PipeSlots" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="pipe_1" type="Node3D" parent="PipeSlots"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.8, 0.4)
+
+[node name="PipeSegment" type="MeshInstance3D" parent="PipeSlots/pipe_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("Mesh_pipe_segment")
+
+[node name="Nozzle" type="MeshInstance3D" parent="PipeSlots/pipe_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+mesh = SubResource("Mesh_nozzle")
+
+[node name="BillSpawn" type="Marker3D" parent="PipeSlots/pipe_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+
+[node name="pipe_2" type="Node3D" parent="PipeSlots"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.8, 0.4)
+
+[node name="PipeSegment" type="MeshInstance3D" parent="PipeSlots/pipe_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("Mesh_pipe_segment")
+
+[node name="Nozzle" type="MeshInstance3D" parent="PipeSlots/pipe_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+mesh = SubResource("Mesh_nozzle")
+
+[node name="BillSpawn" type="Marker3D" parent="PipeSlots/pipe_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+
+[node name="pipe_3" type="Node3D" parent="PipeSlots"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.4)
+
+[node name="PipeSegment" type="MeshInstance3D" parent="PipeSlots/pipe_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("Mesh_pipe_segment")
+
+[node name="Nozzle" type="MeshInstance3D" parent="PipeSlots/pipe_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+mesh = SubResource("Mesh_nozzle")
+
+[node name="BillSpawn" type="Marker3D" parent="PipeSlots/pipe_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+
+[node name="pipe_4" type="Node3D" parent="PipeSlots"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.8, 0.4)
+
+[node name="PipeSegment" type="MeshInstance3D" parent="PipeSlots/pipe_4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("Mesh_pipe_segment")
+
+[node name="Nozzle" type="MeshInstance3D" parent="PipeSlots/pipe_4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+mesh = SubResource("Mesh_nozzle")
+
+[node name="BillSpawn" type="Marker3D" parent="PipeSlots/pipe_4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+
+[node name="pipe_5" type="Node3D" parent="PipeSlots"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.8, 0.4)
+
+[node name="PipeSegment" type="MeshInstance3D" parent="PipeSlots/pipe_5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("Mesh_pipe_segment")
+
+[node name="Nozzle" type="MeshInstance3D" parent="PipeSlots/pipe_5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+mesh = SubResource("Mesh_nozzle")
+
+[node name="BillSpawn" type="Marker3D" parent="PipeSlots/pipe_5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+
+[node name="Collector" type="Node3D" parent="."]
+
+[node name="FunnelMesh" type="MeshInstance3D" parent="Collector"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.5, 0.4)
+mesh = SubResource("Mesh_collector")
+
+[node name="CollectorTarget" type="Marker3D" parent="Collector"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0.55, 0.4)
+
+[node name="ReservoirMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.65, -0.5)
+mesh = SubResource("Mesh_reservoir")
+
+[node name="DisplayPanel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.35, -0.05)
+mesh = SubResource("Mesh_panel")
+
+[node name="PendingCashLabel" type="Label3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.35, 0.04)
+pixel_size = 0.003
+text = "À récupérer : $0"
+font_size = 48
+modulate = Color(1, 0.768627, 0, 1)
+outline_size = 6
+outline_modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)
+
+[node name="PoolRoot" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="ClaimPad" type="Area3D" parent="." groups=["machine_claim_pad"]]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 2.4)
+collision_layer = 8
+collision_mask = 2
+monitoring = true
+
+[node name="PadShape" type="CollisionShape3D" parent="ClaimPad"]
+shape = SubResource("Shape_pad")
+
+[node name="PadMesh" type="MeshInstance3D" parent="ClaimPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("Mesh_pad")
