@@ -7,3 +7,13 @@ output/
 *.bak
 *.blend1
 /fixtures/*.import
+
+# Godot 4+ / macOS / outils locaux
+.godot/
+.DS_Store
+.opencode/
+../.opencode/
+../studio-v2/
+fixtures/*.blend
+assets/characters/*.blend
+assets/decor/*.blend
