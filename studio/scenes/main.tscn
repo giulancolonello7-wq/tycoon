@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=89 format=3]
 
 [ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_3d.tscn" id="2_player"]
@@ -15,6 +15,61 @@
 [ext_resource type="PackedScene" path="res://assets/environments/house_candy.glb" id="13_glb_house_candy"]
 [ext_resource type="PackedScene" path="res://assets/environments/house_dark.glb" id="14_glb_house_dark"]
 [ext_resource type="PackedScene" path="res://assets/cash_circuit/central_cash_box.glb" id="15_glb_cash_box"]
+[ext_resource type="PackedScene" path="res://assets/cash_circuit/cash_conveyor_belt.glb" id="16_glb_cc_conveyor_belt"]
+[ext_resource type="PackedScene" path="res://assets/cash_circuit/cash_pipe_segment.glb" id="17_glb_cc_pipe_segment"]
+[ext_resource type="PackedScene" path="res://assets/cash_circuit/cash_pipe_elbow.glb" id="18_glb_cc_pipe_elbow"]
+[ext_resource type="PackedScene" path="res://assets/cash_circuit/cash_pipe_nozzle.glb" id="19_glb_cc_pipe_nozzle"]
+[ext_resource type="PackedScene" path="res://assets/cash_circuit/cash_pipe_slot_mount.glb" id="20_glb_cc_pipe_slot_mount"]
+[ext_resource type="PackedScene" path="res://assets/cash_circuit/cash_banknote.glb" id="21_glb_cc_banknote"]
+[ext_resource type="PackedScene" path="res://assets/cash_circuit/cash_collector_funnel.glb" id="22_glb_cc_collector_funnel"]
+[ext_resource type="PackedScene" path="res://assets/cash_circuit/pending_cash_reservoir.glb" id="23_glb_cc_reservoir"]
+[ext_resource type="PackedScene" path="res://assets/cash_circuit/pending_cash_display_panel.glb" id="24_glb_cc_display_panel"]
+[ext_resource type="PackedScene" path="res://assets/cash_circuit/cash_claim_pad.glb" id="25_glb_cc_claim_pad"]
+[ext_resource type="PackedScene" path="res://assets/machines/micro_cash_machine.glb" id="26_glb_machine_micro"]
+[ext_resource type="PackedScene" path="res://assets/machines/basic_cash_machine.glb" id="27_glb_machine_basic"]
+[ext_resource type="PackedScene" path="res://assets/machines/pro_cash_machine.glb" id="28_glb_machine_pro"]
+[ext_resource type="PackedScene" path="res://assets/machines/server_cash_machine.glb" id="29_glb_machine_server"]
+[ext_resource type="PackedScene" path="res://assets/machines/render_farm_machine.glb" id="30_glb_machine_render_farm"]
+[ext_resource type="PackedScene" path="res://assets/machines/sponsor_kiosk.glb" id="31_glb_machine_sponsor"]
+[ext_resource type="PackedScene" path="res://assets/creator_studio/cash_box_hit_prompt.glb" id="32_glb_studio_cash_box_hit_prompt"]
+[ext_resource type="PackedScene" path="res://assets/creator_studio/creator_chair.glb" id="33_glb_studio_creator_chair"]
+[ext_resource type="PackedScene" path="res://assets/creator_studio/creator_desk.glb" id="34_glb_studio_creator_desk"]
+[ext_resource type="PackedScene" path="res://assets/creator_studio/creator_pc.glb" id="35_glb_studio_creator_pc"]
+[ext_resource type="PackedScene" path="res://assets/creator_studio/keyboard_mouse_set.glb" id="36_glb_studio_keyboard_mouse_set"]
+[ext_resource type="PackedScene" path="res://assets/creator_studio/primary_monitor.glb" id="37_glb_studio_primary_monitor"]
+[ext_resource type="PackedScene" path="res://assets/creator_studio/studio_claim_marker.glb" id="38_glb_studio_claim_marker"]
+[ext_resource type="PackedScene" path="res://assets/creator_studio/studio_floor_base.glb" id="39_glb_studio_floor_base"]
+[ext_resource type="PackedScene" path="res://assets/creator_studio/studio_wall_set.glb" id="40_glb_studio_wall_set"]
+[ext_resource type="PackedScene" path="res://assets/av_lighting/acoustic_panel_set.glb" id="41_glb_av_acoustic_panel_set"]
+[ext_resource type="PackedScene" path="res://assets/av_lighting/creator_camera.glb" id="42_glb_av_creator_camera"]
+[ext_resource type="PackedScene" path="res://assets/av_lighting/creator_microphone.glb" id="43_glb_av_creator_microphone"]
+[ext_resource type="PackedScene" path="res://assets/av_lighting/microphone_boom_arm.glb" id="44_glb_av_microphone_boom_arm"]
+[ext_resource type="PackedScene" path="res://assets/av_lighting/phone_camera.glb" id="45_glb_av_phone_camera"]
+[ext_resource type="PackedScene" path="res://assets/av_lighting/ring_light.glb" id="46_glb_av_ring_light"]
+[ext_resource type="PackedScene" path="res://assets/av_lighting/stream_control_deck.glb" id="47_glb_av_stream_control_deck"]
+[ext_resource type="PackedScene" path="res://assets/av_lighting/studio_floor_lamp.glb" id="48_glb_av_studio_floor_lamp"]
+[ext_resource type="PackedScene" path="res://assets/av_lighting/video_editing_console.glb" id="49_glb_av_video_editing_console"]
+[ext_resource type="PackedScene" path="res://assets/security/alarm_panel.glb" id="50_glb_security_alarm_panel"]
+[ext_resource type="PackedScene" path="res://assets/security/reinforced_studio_door.glb" id="51_glb_security_reinforced_door"]
+[ext_resource type="PackedScene" path="res://assets/security/security_camera.glb" id="52_glb_security_camera"]
+[ext_resource type="PackedScene" path="res://assets/security/security_drone_dock.glb" id="53_glb_security_drone_dock"]
+[ext_resource type="PackedScene" path="res://assets/decor/neon_brand_sign.glb" id="54_glb_decor_neon_brand_sign"]
+[ext_resource type="PackedScene" path="res://assets/decor/display_shelf.glb" id="55_glb_decor_display_shelf"]
+[ext_resource type="PackedScene" path="res://assets/decor/studio_plant.glb" id="56_glb_decor_studio_plant"]
+[ext_resource type="PackedScene" path="res://assets/vehicles/car_display_pad.glb" id="57_glb_vehicle_car_display_pad"]
+[ext_resource type="PackedScene" path="res://assets/vehicles/compact_creator_car.glb" id="58_glb_vehicle_compact_creator_car"]
+[ext_resource type="PackedScene" path="res://assets/vehicles/empire_sports_car.glb" id="59_glb_vehicle_empire_sports_car"]
+[ext_resource type="PackedScene" path="res://assets/trophies/trophy_10k.glb" id="60_glb_trophy_10k"]
+[ext_resource type="PackedScene" path="res://assets/trophies/trophy_100k.glb" id="61_glb_trophy_100k"]
+[ext_resource type="PackedScene" path="res://assets/trophies/trophy_1m.glb" id="62_glb_trophy_1m"]
+[ext_resource type="PackedScene" path="res://assets/trophies/trophy_10m.glb" id="63_glb_trophy_10m"]
+[ext_resource type="PackedScene" path="res://assets/trophies/trophy_50m.glb" id="64_glb_trophy_50m"]
+[ext_resource type="PackedScene" path="res://assets/trophies/trophy_100m.glb" id="65_glb_trophy_100m"]
+[ext_resource type="PackedScene" path="res://assets/studio_v02/S0_SpawnClaim.glb" id="66_glb_state_s0"]
+[ext_resource type="PackedScene" path="res://assets/studio_v02/S1_ShellAndBox.glb" id="67_glb_state_s1"]
+[ext_resource type="PackedScene" path="res://assets/studio_v02/S2_CoreLoop.glb" id="68_glb_state_s2"]
+[ext_resource type="PackedScene" path="res://assets/studio_v02/S3_Expansions.glb" id="69_glb_state_s3"]
+[ext_resource type="Font" path="res://resources/ui/tycoon_font.tres" id="70_tycoon_font"]
 
 [sub_resource type="Environment" id="Env_studio"]
 background_mode = 1
@@ -124,16 +179,43 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
 shape = SubResource("Shape_floor")
 
 [node name="FloorMesh" type="MeshInstance3D" parent="StudioFloor"]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
 mesh = SubResource("Mesh_floor")
 
 [node name="BackWall" type="MeshInstance3D" parent="StudioFloor"]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -14)
 mesh = SubResource("Mesh_backwall")
 
+[node name="StudioStates" type="Node3D" parent="."]
+
+[node name="StateS0" type="Node3D" parent="StudioStates"]
+unique_name_in_owner = true
+
+[node name="Model" parent="StudioStates/StateS0" instance=ExtResource("66_glb_state_s0")]
+
+[node name="StateS1" type="Node3D" parent="StudioStates"]
+unique_name_in_owner = true
+visible = false
+
+[node name="Model" parent="StudioStates/StateS1" instance=ExtResource("67_glb_state_s1")]
+
+[node name="StateS2" type="Node3D" parent="StudioStates"]
+unique_name_in_owner = true
+visible = false
+
+[node name="Model" parent="StudioStates/StateS2" instance=ExtResource("68_glb_state_s2")]
+
+[node name="StateS3" type="Node3D" parent="StudioStates"]
+unique_name_in_owner = true
+visible = false
+
+[node name="Model" parent="StudioStates/StateS3" instance=ExtResource("69_glb_state_s3")]
+
 [node name="ClaimPad" type="Area3D" parent="." groups=["claim_pad", "interactable"]]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7.2)
 collision_layer = 128
 collision_mask = 2
 monitoring = true
@@ -143,28 +225,233 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 shape = SubResource("Shape_pad")
 
 [node name="PadMesh" type="MeshInstance3D" parent="ClaimPad"]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 mesh = SubResource("Mesh_pad")
 
 [node name="PadLabel" type="Label3D" parent="ClaimPad"]
-transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 0.12, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
 pixel_size = 0.006
+billboard = 1
 text = "CLAIM PAD"
+font = ExtResource("70_tycoon_font")
 font_size = 48
-modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)
+modulate = Color(1, 0.768627, 0, 1)
+outline_size = 8
+outline_modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)
 
 [node name="CentralCashBox1D" parent="." instance=ExtResource("5_box")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.9)
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.8)
 
 [node name="GlbVisual" type="Node3D" parent="CentralCashBox1D"]
+visible = false
 transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 0, 0, 0)
 
 [node name="SmokeMesh" parent="CentralCashBox1D/GlbVisual" instance=ExtResource("15_glb_cash_box")]
 
 [node name="CashCircuit" parent="." instance=ExtResource("6_circuit")]
 unique_name_in_owner = true
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 0, 1.2)
+
+[node name="UpgradeLabel" type="Label3D" parent="CashCircuit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 2.35, 0.8)
+pixel_size = 0.004
+billboard = 1
+text = "Amélioration niveau 1"
+font = ExtResource("70_tycoon_font")
+font_size = 44
+modulate = Color(1, 0.768627, 0, 1)
+outline_size = 6
+outline_modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)
+
+[node name="CashCircuitAssets" type="Node3D" parent="."]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+
+[node name="CashConveyorBelt" type="Node3D" parent="CashCircuitAssets"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0.1, 1.2)
+
+[node name="Model" parent="CashCircuitAssets/CashConveyorBelt" instance=ExtResource("16_glb_cc_conveyor_belt")]
+
+[node name="CashPipeSegment" type="Node3D" parent="CashCircuitAssets"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -0.9, 1.15, 1.2)
+
+[node name="Model" parent="CashCircuitAssets/CashPipeSegment" instance=ExtResource("17_glb_cc_pipe_segment")]
+
+[node name="CashPipeElbow" type="Node3D" parent="CashCircuitAssets"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -0.9, 0.6, 1.2)
+
+[node name="Model" parent="CashCircuitAssets/CashPipeElbow" instance=ExtResource("18_glb_cc_pipe_elbow")]
+
+[node name="CashPipeNozzle" type="Node3D" parent="CashCircuitAssets"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -0.9, 0.6, 0.9)
+
+[node name="Model" parent="CashCircuitAssets/CashPipeNozzle" instance=ExtResource("19_glb_cc_pipe_nozzle")]
+
+[node name="CashPipeSlotMount" type="Node3D" parent="CashCircuitAssets"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -0.9, 1.75, 1.2)
+
+[node name="Model" parent="CashCircuitAssets/CashPipeSlotMount" instance=ExtResource("20_glb_cc_pipe_slot_mount")]
+
+[node name="CashBanknote" type="Node3D" parent="CashCircuitAssets"]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -0.75, 0.38, 1.1)
+
+[node name="Model" parent="CashCircuitAssets/CashBanknote" instance=ExtResource("21_glb_cc_banknote")]
+
+[node name="CashCollectorFunnel" type="Node3D" parent="CashCircuitAssets"]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 1.55, 0.1, 1.2)
+
+[node name="Model" parent="CashCircuitAssets/CashCollectorFunnel" instance=ExtResource("22_glb_cc_collector_funnel")]
+
+[node name="PendingCashReservoir" type="Node3D" parent="CashCircuitAssets"]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 2.55, 0, 0.8)
+
+[node name="Model" parent="CashCircuitAssets/PendingCashReservoir" instance=ExtResource("23_glb_cc_reservoir")]
+
+[node name="PendingCashDisplayPanel" type="Node3D" parent="CashCircuitAssets"]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 2.55, 0.82, 0.8)
+
+[node name="Model" parent="CashCircuitAssets/PendingCashDisplayPanel" instance=ExtResource("24_glb_cc_display_panel")]
+
+[node name="CashClaimPad" type="Node3D" parent="CashCircuitAssets"]
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, -0.2, 0.02, 2.8)
+
+[node name="Model" parent="CashCircuitAssets/CashClaimPad" instance=ExtResource("25_glb_cc_claim_pad")]
+
+[node name="MachineShowcase" type="Node3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7.4)
+
+[node name="MicroCashMachine" type="Node3D" parent="MachineShowcase"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -6.25, 0, 0)
+
+[node name="Model" parent="MachineShowcase/MicroCashMachine" instance=ExtResource("26_glb_machine_micro")]
+
+[node name="BasicCashMachine" type="Node3D" parent="MachineShowcase"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -3.75, 0, 0)
+
+[node name="Model" parent="MachineShowcase/BasicCashMachine" instance=ExtResource("27_glb_machine_basic")]
+
+[node name="ProCashMachine" type="Node3D" parent="MachineShowcase"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -1.25, 0, 0)
+
+[node name="Model" parent="MachineShowcase/ProCashMachine" instance=ExtResource("28_glb_machine_pro")]
+
+[node name="ServerCashMachine" type="Node3D" parent="MachineShowcase"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 1.25, 0, 0)
+
+[node name="Model" parent="MachineShowcase/ServerCashMachine" instance=ExtResource("29_glb_machine_server")]
+
+[node name="RenderFarmMachine" type="Node3D" parent="MachineShowcase"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 3.75, 0, 0)
+
+[node name="Model" parent="MachineShowcase/RenderFarmMachine" instance=ExtResource("30_glb_machine_render_farm")]
+
+[node name="SponsorKiosk" type="Node3D" parent="MachineShowcase"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 6.25, 0, 0)
+
+[node name="Model" parent="MachineShowcase/SponsorKiosk" instance=ExtResource("31_glb_machine_sponsor")]
+
+[node name="CreatorStudioSetup" type="Node3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0, 7)
+
+[node name="StudioFloorBase" type="Node3D" parent="CreatorStudioSetup"]
+transform = Transform3D(0.28, 0, 0, 0, 0.28, 0, 0, 0, 0.28, 0, -0.02, 0)
+
+[node name="Model" parent="CreatorStudioSetup/StudioFloorBase" instance=ExtResource("39_glb_studio_floor_base")]
+
+[node name="StudioWallSet" type="Node3D" parent="CreatorStudioSetup"]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0, 0, -1)
+
+[node name="Model" parent="CreatorStudioSetup/StudioWallSet" instance=ExtResource("40_glb_studio_wall_set")]
+
+[node name="CashBoxHitPrompt" type="Node3D" parent="CreatorStudioSetup"]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, -1.15, 0, -0.6)
+
+[node name="Model" parent="CreatorStudioSetup/CashBoxHitPrompt" instance=ExtResource("32_glb_studio_cash_box_hit_prompt")]
+
+[node name="StudioClaimMarker" type="Node3D" parent="CreatorStudioSetup"]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 1.15, 0, -0.6)
+
+[node name="Model" parent="CreatorStudioSetup/StudioClaimMarker" instance=ExtResource("38_glb_studio_claim_marker")]
+
+[node name="CreatorDesk" type="Node3D" parent="CreatorStudioSetup"]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -1.1, 0, 0.25)
+
+[node name="Model" parent="CreatorStudioSetup/CreatorDesk" instance=ExtResource("34_glb_studio_creator_desk")]
+
+[node name="CreatorPcVisual" type="Node3D" parent="CreatorStudioSetup"]
+transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 0, 0, 0.1)
+
+[node name="Model" parent="CreatorStudioSetup/CreatorPcVisual" instance=ExtResource("35_glb_studio_creator_pc")]
+
+[node name="CreatorChair" type="Node3D" parent="CreatorStudioSetup"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 1.15, 0, 0.3)
+
+[node name="Model" parent="CreatorStudioSetup/CreatorChair" instance=ExtResource("33_glb_studio_creator_chair")]
+
+[node name="PrimaryMonitor" type="Node3D" parent="CreatorStudioSetup"]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -1.15, 0, 1.15)
+
+[node name="Model" parent="CreatorStudioSetup/PrimaryMonitor" instance=ExtResource("37_glb_studio_primary_monitor")]
+
+[node name="KeyboardMouseSet" type="Node3D" parent="CreatorStudioSetup"]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0, 1.15)
+
+[node name="Model" parent="CreatorStudioSetup/KeyboardMouseSet" instance=ExtResource("36_glb_studio_keyboard_mouse_set")]
+
+[node name="AVLightingSetup" type="Node3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0, 7)
+
+[node name="AcousticPanelSet" type="Node3D" parent="AVLightingSetup"]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -1.15, 0, -1)
+
+[node name="Model" parent="AVLightingSetup/AcousticPanelSet" instance=ExtResource("41_glb_av_acoustic_panel_set")]
+
+[node name="RingLight" type="Node3D" parent="AVLightingSetup"]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, -1)
+
+[node name="Model" parent="AVLightingSetup/RingLight" instance=ExtResource("46_glb_av_ring_light")]
+
+[node name="StudioFloorLamp" type="Node3D" parent="AVLightingSetup"]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 1.15, 0, -1)
+
+[node name="Model" parent="AVLightingSetup/StudioFloorLamp" instance=ExtResource("48_glb_av_studio_floor_lamp")]
+
+[node name="CreatorCamera" type="Node3D" parent="AVLightingSetup"]
+transform = Transform3D(0.65, 0, 0, 0, 0.65, 0, 0, 0, 0.65, -1.15, 0, 0)
+
+[node name="Model" parent="AVLightingSetup/CreatorCamera" instance=ExtResource("42_glb_av_creator_camera")]
+
+[node name="CreatorMicrophone" type="Node3D" parent="AVLightingSetup"]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -0.3, 0, 0.1)
+
+[node name="Model" parent="AVLightingSetup/CreatorMicrophone" instance=ExtResource("43_glb_av_creator_microphone")]
+
+[node name="MicrophoneBoomArm" type="Node3D" parent="AVLightingSetup"]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0.55, 0, 0.1)
+
+[node name="Model" parent="AVLightingSetup/MicrophoneBoomArm" instance=ExtResource("44_glb_av_microphone_boom_arm")]
+
+[node name="PhoneCamera" type="Node3D" parent="AVLightingSetup"]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 1.15, 0, 0.6)
+
+[node name="Model" parent="AVLightingSetup/PhoneCamera" instance=ExtResource("45_glb_av_phone_camera")]
+
+[node name="StreamControlDeck" type="Node3D" parent="AVLightingSetup"]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -0.8, 0, 0.9)
+
+[node name="Model" parent="AVLightingSetup/StreamControlDeck" instance=ExtResource("47_glb_av_stream_control_deck")]
+
+[node name="VideoEditingConsole" type="Node3D" parent="AVLightingSetup"]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0.4, 0, 1)
+
+[node name="Model" parent="AVLightingSetup/VideoEditingConsole" instance=ExtResource("49_glb_av_video_editing_console")]
 
 [node name="TrophyMilestoneService" type="Node" parent="."]
 unique_name_in_owner = true
@@ -181,19 +468,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -10.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 mesh = SubResource("Mesh_pedestal_plinth")
 
-[node name="Cap" type="MeshInstance3D" parent="TrophyPedestals/Trophy_10k"]
-transform = Transform3D(0.85, 0, 0, 0, 0.15, 0, 0, 0, 0.85, 0, 1.17, 0)
-mesh = SubResource("Mesh_pedestal_plinth")
+[node name="LabelMount" type="Node3D" parent="TrophyPedestals/Trophy_10k"]
 
-[node name="TrophyOrb" type="MeshInstance3D" parent="TrophyPedestals/Trophy_10k"]
-transform = Transform3D(1.15, 0, 0, 0, 1.35, 0, 0, 0, 1.15, 0, 1.65, 0)
-mesh = SubResource("Mesh_trophy_orb")
+[node name="Model" parent="TrophyPedestals/Trophy_10k/LabelMount" instance=ExtResource("60_glb_trophy_10k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 
-[node name="Label" type="Label3D" parent="TrophyPedestals/Trophy_10k"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+[node name="Label3D" type="Label3D" parent="TrophyPedestals/Trophy_10k/LabelMount"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
 pixel_size = 0.004
 billboard = 1
-text = "TROPHÉE 10K"
+text = "10K"
+font = ExtResource("70_tycoon_font")
 font_size = 48
 modulate = Color(1, 0.768627, 0, 1)
 outline_size = 6
@@ -207,19 +492,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -10.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 mesh = SubResource("Mesh_pedestal_plinth")
 
-[node name="Cap" type="MeshInstance3D" parent="TrophyPedestals/Trophy_100k"]
-transform = Transform3D(0.85, 0, 0, 0, 0.15, 0, 0, 0, 0.85, 0, 1.17, 0)
-mesh = SubResource("Mesh_pedestal_plinth")
+[node name="LabelMount" type="Node3D" parent="TrophyPedestals/Trophy_100k"]
 
-[node name="TrophyOrb" type="MeshInstance3D" parent="TrophyPedestals/Trophy_100k"]
-transform = Transform3D(1.15, 0, 0, 0, 1.35, 0, 0, 0, 1.15, 0, 1.65, 0)
-mesh = SubResource("Mesh_trophy_orb")
+[node name="Model" parent="TrophyPedestals/Trophy_100k/LabelMount" instance=ExtResource("61_glb_trophy_100k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 
-[node name="Label" type="Label3D" parent="TrophyPedestals/Trophy_100k"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+[node name="Label3D" type="Label3D" parent="TrophyPedestals/Trophy_100k/LabelMount"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
 pixel_size = 0.004
 billboard = 1
-text = "TROPHÉE 100K"
+text = "100K"
+font = ExtResource("70_tycoon_font")
 font_size = 48
 modulate = Color(1, 0.768627, 0, 1)
 outline_size = 6
@@ -233,19 +516,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -10.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 mesh = SubResource("Mesh_pedestal_plinth")
 
-[node name="Cap" type="MeshInstance3D" parent="TrophyPedestals/Trophy_1m"]
-transform = Transform3D(0.85, 0, 0, 0, 0.15, 0, 0, 0, 0.85, 0, 1.17, 0)
-mesh = SubResource("Mesh_pedestal_plinth")
+[node name="LabelMount" type="Node3D" parent="TrophyPedestals/Trophy_1m"]
 
-[node name="TrophyOrb" type="MeshInstance3D" parent="TrophyPedestals/Trophy_1m"]
-transform = Transform3D(1.15, 0, 0, 0, 1.35, 0, 0, 0, 1.15, 0, 1.65, 0)
-mesh = SubResource("Mesh_trophy_orb")
+[node name="Model" parent="TrophyPedestals/Trophy_1m/LabelMount" instance=ExtResource("62_glb_trophy_1m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 
-[node name="Label" type="Label3D" parent="TrophyPedestals/Trophy_1m"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+[node name="Label3D" type="Label3D" parent="TrophyPedestals/Trophy_1m/LabelMount"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 0)
 pixel_size = 0.004
 billboard = 1
-text = "TROPHÉE 1M"
+text = "1M"
+font = ExtResource("70_tycoon_font")
 font_size = 48
 modulate = Color(1, 0.768627, 0, 1)
 outline_size = 6
@@ -259,19 +540,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -10.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 mesh = SubResource("Mesh_pedestal_plinth")
 
-[node name="Cap" type="MeshInstance3D" parent="TrophyPedestals/Trophy_10m"]
-transform = Transform3D(0.85, 0, 0, 0, 0.15, 0, 0, 0, 0.85, 0, 1.17, 0)
-mesh = SubResource("Mesh_pedestal_plinth")
+[node name="LabelMount" type="Node3D" parent="TrophyPedestals/Trophy_10m"]
 
-[node name="TrophyOrb" type="MeshInstance3D" parent="TrophyPedestals/Trophy_10m"]
-transform = Transform3D(1.15, 0, 0, 0, 1.35, 0, 0, 0, 1.15, 0, 1.65, 0)
-mesh = SubResource("Mesh_trophy_orb")
+[node name="Model" parent="TrophyPedestals/Trophy_10m/LabelMount" instance=ExtResource("63_glb_trophy_10m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 
-[node name="Label" type="Label3D" parent="TrophyPedestals/Trophy_10m"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+[node name="Label3D" type="Label3D" parent="TrophyPedestals/Trophy_10m/LabelMount"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
 pixel_size = 0.004
 billboard = 1
-text = "TROPHÉE 10M"
+text = "10M"
+font = ExtResource("70_tycoon_font")
 font_size = 48
 modulate = Color(1, 0.768627, 0, 1)
 outline_size = 6
@@ -285,19 +564,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -10.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 mesh = SubResource("Mesh_pedestal_plinth")
 
-[node name="Cap" type="MeshInstance3D" parent="TrophyPedestals/Trophy_50m"]
-transform = Transform3D(0.85, 0, 0, 0, 0.15, 0, 0, 0, 0.85, 0, 1.17, 0)
-mesh = SubResource("Mesh_pedestal_plinth")
+[node name="LabelMount" type="Node3D" parent="TrophyPedestals/Trophy_50m"]
 
-[node name="TrophyOrb" type="MeshInstance3D" parent="TrophyPedestals/Trophy_50m"]
-transform = Transform3D(1.15, 0, 0, 0, 1.35, 0, 0, 0, 1.15, 0, 1.65, 0)
-mesh = SubResource("Mesh_trophy_orb")
+[node name="Model" parent="TrophyPedestals/Trophy_50m/LabelMount" instance=ExtResource("64_glb_trophy_50m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 
-[node name="Label" type="Label3D" parent="TrophyPedestals/Trophy_50m"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+[node name="Label3D" type="Label3D" parent="TrophyPedestals/Trophy_50m/LabelMount"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
 pixel_size = 0.004
 billboard = 1
-text = "TROPHÉE 50M"
+text = "50M"
+font = ExtResource("70_tycoon_font")
 font_size = 48
 modulate = Color(1, 0.768627, 0, 1)
 outline_size = 6
@@ -311,19 +588,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -10.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 mesh = SubResource("Mesh_pedestal_plinth")
 
-[node name="Cap" type="MeshInstance3D" parent="TrophyPedestals/Trophy_100m"]
-transform = Transform3D(0.85, 0, 0, 0, 0.15, 0, 0, 0, 0.85, 0, 1.17, 0)
-mesh = SubResource("Mesh_pedestal_plinth")
+[node name="LabelMount" type="Node3D" parent="TrophyPedestals/Trophy_100m"]
 
-[node name="TrophyOrb" type="MeshInstance3D" parent="TrophyPedestals/Trophy_100m"]
-transform = Transform3D(1.15, 0, 0, 0, 1.35, 0, 0, 0, 1.15, 0, 1.65, 0)
-mesh = SubResource("Mesh_trophy_orb")
+[node name="Model" parent="TrophyPedestals/Trophy_100m/LabelMount" instance=ExtResource("65_glb_trophy_100m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 
-[node name="Label" type="Label3D" parent="TrophyPedestals/Trophy_100m"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+[node name="Label3D" type="Label3D" parent="TrophyPedestals/Trophy_100m/LabelMount"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
 pixel_size = 0.004
 billboard = 1
-text = "TROPHÉE 100M"
+text = "100M"
+font = ExtResource("70_tycoon_font")
 font_size = 48
 modulate = Color(1, 0.768627, 0, 1)
 outline_size = 6
@@ -354,6 +629,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -0.55)
 pixel_size = 0.004
 billboard = 1
 text = "DÉCO STUDIO"
+font = ExtResource("70_tycoon_font")
 font_size = 52
 modulate = Color(0.956863, 0.956863, 0.964706, 1)
 outline_size = 6
@@ -364,6 +640,21 @@ transform = Transform3D(0.65, 0, 0, 0, 0.65, 0, 0, 0, 0.65, -1.4, 0, -2.1)
 
 [node name="HouseCandy" parent="ExpansionDecor" instance=ExtResource("13_glb_house_candy")]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 1.7, 0, -2.0)
+
+[node name="NeonBrandSign" type="Node3D" parent="ExpansionDecor"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 1.6, 0.1, 0.8)
+
+[node name="Model" parent="ExpansionDecor/NeonBrandSign" instance=ExtResource("54_glb_decor_neon_brand_sign")]
+
+[node name="DisplayShelf" type="Node3D" parent="ExpansionDecor"]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -1.4, 0, 0.8)
+
+[node name="Model" parent="ExpansionDecor/DisplayShelf" instance=ExtResource("55_glb_decor_display_shelf")]
+
+[node name="StudioPlant" type="Node3D" parent="ExpansionDecor"]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -0.2, 0, 1)
+
+[node name="Model" parent="ExpansionDecor/StudioPlant" instance=ExtResource("56_glb_decor_studio_plant")]
 
 [node name="ExpansionSecurity" type="Node3D" parent="."]
 visible = false
@@ -386,6 +677,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, -0.4)
 pixel_size = 0.004
 billboard = 1
 text = "SÉCURITÉ"
+font = ExtResource("70_tycoon_font")
 font_size = 52
 modulate = Color(1, 0.768627, 0, 1)
 outline_size = 6
@@ -393,6 +685,26 @@ outline_modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)
 
 [node name="HouseDark" parent="ExpansionSecurity" instance=ExtResource("14_glb_house_dark")]
 transform = Transform3D(0.24, 0, 0, 0, 0.24, 0, 0, 0, 0.24, -2.2, 0, -0.2)
+
+[node name="AlarmPanel" type="Node3D" parent="ExpansionSecurity"]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 1.6, 0, -1)
+
+[node name="Model" parent="ExpansionSecurity/AlarmPanel" instance=ExtResource("50_glb_security_alarm_panel")]
+
+[node name="ReinforcedStudioDoor" type="Node3D" parent="ExpansionSecurity"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 1.7, 0, 0.4)
+
+[node name="Model" parent="ExpansionSecurity/ReinforcedStudioDoor" instance=ExtResource("51_glb_security_reinforced_door")]
+
+[node name="SecurityCamera" type="Node3D" parent="ExpansionSecurity"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 2, -0.6)
+
+[node name="Model" parent="ExpansionSecurity/SecurityCamera" instance=ExtResource("52_glb_security_camera")]
+
+[node name="SecurityDroneDock" type="Node3D" parent="ExpansionSecurity"]
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0.2, 0, 1.4)
+
+[node name="Model" parent="ExpansionSecurity/SecurityDroneDock" instance=ExtResource("53_glb_security_drone_dock")]
 
 [node name="ExpansionNpc" type="Node3D" parent="."]
 visible = false
@@ -431,6 +743,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, -0.5)
 pixel_size = 0.004
 billboard = 1
 text = "ESPACE ÉQUIPE"
+font = ExtResource("70_tycoon_font")
 font_size = 52
 modulate = Color(0.956863, 0.956863, 0.964706, 1)
 outline_size = 6
@@ -459,6 +772,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 0)
 pixel_size = 0.004
 billboard = 1
 text = "SHOWROOM VÉHICULE"
+font = ExtResource("70_tycoon_font")
 font_size = 52
 modulate = Color(1, 0.768627, 0, 1)
 outline_size = 6
@@ -467,8 +781,24 @@ outline_modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)
 [node name="TownRestaurant" parent="ExpansionVehicle" instance=ExtResource("11_glb_restaurant")]
 transform = Transform3D(0.25, 0, 0, 0, 0.25, 0, 0, 0, 0.25, 0.4, 0, -3.4)
 
+[node name="CarDisplayPad" type="Node3D" parent="ExpansionVehicle"]
+transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 1.8, 0.01, 0.2)
+
+[node name="Model" parent="ExpansionVehicle/CarDisplayPad" instance=ExtResource("57_glb_vehicle_car_display_pad")]
+
+[node name="CompactCreatorCar" type="Node3D" parent="ExpansionVehicle"]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, -1.6, 0, 0.6)
+
+[node name="Model" parent="ExpansionVehicle/CompactCreatorCar" instance=ExtResource("58_glb_vehicle_compact_creator_car")]
+
+[node name="EmpireSportsCar" type="Node3D" parent="ExpansionVehicle"]
+transform = Transform3D(0.28, 0, 0, 0, 0.28, 0, 0, 0, 0.28, 1.6, 0, 1.2)
+
+[node name="Model" parent="ExpansionVehicle/EmpireSportsCar" instance=ExtResource("59_glb_vehicle_empire_sports_car")]
+
 [node name="UnlockPadDecor" parent="." instance=ExtResource("7_pad")]
 unique_name_in_owner = true
+visible = false
 collision_layer = 32768
 collision_mask = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, 1.8)
@@ -476,10 +806,10 @@ pad_id = &"decor_pack"
 unlock_id = &"decor_pack"
 cost_money = 900
 label_text = "Pack déco"
-target_paths = PackedStringArray("../ExpansionDecor")
 
 [node name="UnlockPadSecurity" parent="." instance=ExtResource("7_pad")]
 unique_name_in_owner = true
+visible = false
 collision_layer = 32768
 collision_mask = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0, -4.5)
@@ -487,10 +817,10 @@ pad_id = &"security_pack"
 unlock_id = &"security_pack"
 cost_money = 500
 label_text = "Pack sécurité"
-target_paths = PackedStringArray("../ExpansionSecurity")
 
 [node name="UnlockPadNpc" parent="." instance=ExtResource("7_pad")]
 unique_name_in_owner = true
+visible = false
 collision_layer = 32768
 collision_mask = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0, -4.5)
@@ -498,10 +828,10 @@ pad_id = &"npc_pack"
 unlock_id = &"npc_pack"
 cost_money = 2500
 label_text = "Espace équipe"
-target_paths = PackedStringArray("../ExpansionNpc")
 
 [node name="UnlockPadVehicle" parent="." instance=ExtResource("7_pad")]
 unique_name_in_owner = true
+visible = false
 collision_layer = 32768
 collision_mask = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, 1.8)
@@ -509,11 +839,11 @@ pad_id = &"vehicle_pack"
 unlock_id = &"vehicle_pack"
 cost_money = 8000
 label_text = "Showroom véhicule"
-target_paths = PackedStringArray("../ExpansionVehicle")
 
 [node name="CreatorPC" parent="." instance=ExtResource("4_pc")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, 1.2)
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.3)
 
 [node name="Player3D" parent="." instance=ExtResource("2_player")]
 unique_name_in_owner = true

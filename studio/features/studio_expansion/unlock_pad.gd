@@ -11,13 +11,16 @@ signal prompt_changed(text: String)
 @export var label_text: String = "Débloquer"
 @export var target_paths: PackedStringArray = PackedStringArray()
 @export var purchase_on_player_enter: bool = true
+@export var one_time_unlock: bool = true
 
 @onready var pad_label: Label3D = get_node_or_null("PadLabel") as Label3D
+@onready var pad_shape: CollisionShape3D = get_node_or_null("CollisionShape3D") as CollisionShape3D
 
 var _economy: Node
 var _unlocked: bool = false
 var _targets: Array[Node3D] = []
 var _buy_locked: bool = false
+var _available: bool = true
 
 func _ready() -> void:
 	add_to_group("unlock_pad")
@@ -29,6 +32,26 @@ func _ready() -> void:
 	_refresh_label()
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
+	_apply_pad_visibility()
+
+# Un pad one-time disparaît (visibilité + collision + interaction) une fois réclamé.
+# Les layers 32768/mask 2 ne sont jamais altérés : seule la shape est désactivée.
+func _apply_pad_visibility() -> void:
+	var active: bool = _available and not (_unlocked and one_time_unlock)
+	visible = active
+	set_deferred("monitoring", active)
+	if pad_shape != null and is_instance_valid(pad_shape):
+		pad_shape.set_deferred("disabled", not active)
+
+func set_available(available: bool) -> void:
+	_available = available
+	_apply_pad_visibility()
+
+func is_pad_visible() -> bool:
+	return visible
+
+func is_pad_collision_enabled() -> bool:
+	return pad_shape != null and is_instance_valid(pad_shape) and not pad_shape.disabled
 
 func _resolve_targets() -> void:
 	_targets.clear()
@@ -68,7 +91,7 @@ func is_unlocked() -> bool:
 
 func get_interact_prompt() -> String:
 	if _unlocked:
-		return "%s — déjà débloqué" % label_text
+		return ""
 	return "[E] %s — $%d" % [label_text, cost_money]
 
 func try_interact() -> bool:
@@ -96,6 +119,7 @@ func try_purchase() -> bool:
 	_unlocked = true
 	_set_targets_visible(true)
 	_refresh_label()
+	_apply_pad_visibility()
 	_buy_locked = false
 	purchase_completed.emit(unlock_id, cost_money)
 	prompt_changed.emit("Débloqué : %s" % label_text)
@@ -105,12 +129,12 @@ func restore_unlocked(saved_unlocked: bool) -> void:
 	_unlocked = saved_unlocked
 	_set_targets_visible(_unlocked)
 	_refresh_label()
+	_apply_pad_visibility()
 
 func _on_body_entered(body: Node3D) -> void:
 	if body == null or not body.is_in_group("player"):
 		return
-	if _unlocked:
-		prompt_changed.emit("%s — déjà débloqué" % label_text)
+	if _unlocked or not _available:
 		return
 	if purchase_on_player_enter:
 		try_purchase()

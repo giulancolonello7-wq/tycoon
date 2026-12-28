@@ -12,6 +12,7 @@ signal claim_rejected(reason: StringName)
 const COLOR_CHARCOAL: Color = Color(0.0666667, 0.0666667, 0.0666667, 1.0)
 const COLOR_OFFWHITE: Color = Color(0.956863, 0.956863, 0.964706, 1.0)
 const COLOR_YELLOW: Color = Color(1.0, 0.768627, 0.0, 1.0)
+const TYCOON_FONT: Font = preload("res://resources/ui/tycoon_font.tres")
 
 @export var instance_id: String = "studio_01_cash_circuit_001"
 @export var item_id: StringName = &"micro_cash_machine"
@@ -103,6 +104,7 @@ func _initialize_bill_pool() -> void:
 		denomination.name = "DenominationLabel"
 		denomination.position = Vector3(0.0, 0.09, 0.0)
 		denomination.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		denomination.font = TYCOON_FONT
 		denomination.font_size = 44
 		denomination.pixel_size = 0.0022
 		denomination.modulate = COLOR_CHARCOAL

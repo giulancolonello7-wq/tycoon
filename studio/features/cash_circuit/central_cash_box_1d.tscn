@@ -1,6 +1,7 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://features/cash_circuit/central_cash_box_1d.gd" id="1_box"]
+[ext_resource type="Font" path="res://resources/ui/tycoon_font.tres" id="2_font"]
 
 [sub_resource type="BoxShape3D" id="Shape_box"]
 size = Vector3(1.2, 1.0, 1.1)
@@ -45,6 +46,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
 pixel_size = 0.005
 billboard = 1
 text = "$1"
+font = ExtResource("2_font")
 font_size = 64
 modulate = Color(1, 0.768627, 0, 1)
 outline_size = 8

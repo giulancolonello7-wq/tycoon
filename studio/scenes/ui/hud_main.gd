@@ -11,6 +11,8 @@ signal cancel_requested
 @onready var progress_bar: ProgressBar = %ProgressBar
 @onready var result_panel: PanelContainer = %ResultPanel
 @onready var result_label: Label = %ResultLabel
+@onready var toast_panel: PanelContainer = %ToastPanel
+@onready var toast_label: Label = %ToastLabel
 
 # Miroir de PCSessionController.State (évite un couplage de compilation check-only).
 const STATE_IDLE: int = 0
@@ -31,12 +33,17 @@ var _displayed_subscribers: int = 0
 var _prompt_serial: int = 0
 var _has_focus_prompt: bool = false
 var _focus_prompt_text: String = ""
+var _toast_serial: int = 0
+
+const COLOR_TOAST_TEXT: Color = Color(0.956863, 0.956863, 0.964706, 1.0)
+const COLOR_TOAST_ERROR: Color = Color(1.0, 0.42, 0.42, 1.0)
 
 func _ready() -> void:
 	mode_panel.visible = false
 	progress_bar.visible = false
 	result_panel.visible = false
 	prompt_label.visible = false
+	toast_panel.visible = false
 	progress_bar.value = 0.0
 	live_button.pressed.connect(_on_live_pressed)
 	video_button.pressed.connect(_on_video_pressed)
@@ -83,6 +90,22 @@ func _on_flash_prompt_timeout(serial: int) -> void:
 		prompt_label.visible = true
 	else:
 		prompt_label.visible = false
+
+func show_toast(text: String, is_error: bool = false) -> void:
+	_toast_serial += 1
+	var serial: int = _toast_serial
+	toast_label.text = text
+	# Même typographie (thème LabelSettings/Theme partagé) : seule la couleur change.
+	toast_label.modulate = COLOR_TOAST_ERROR if is_error else COLOR_TOAST_TEXT
+	toast_panel.theme_type_variation = &"ToastErrorPanel" if is_error else &"ToastPanel"
+	toast_panel.visible = true
+	var timer: SceneTreeTimer = get_tree().create_timer(3.0)
+	timer.timeout.connect(_on_toast_timeout.bind(serial), CONNECT_ONE_SHOT)
+
+func _on_toast_timeout(serial: int) -> void:
+	if not is_inside_tree() or serial != _toast_serial:
+		return
+	toast_panel.visible = false
 
 func _refresh_from_economy() -> void:
 	if _economy == null:
