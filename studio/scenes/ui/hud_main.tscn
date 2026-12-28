@@ -1,111 +1,7 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/hud_main.gd" id="1_hud"]
-
-[sub_resource type="StyleBoxFlat" id="Style_panel"]
-content_margin_left = 18.0
-content_margin_top = 12.0
-content_margin_right = 18.0
-content_margin_bottom = 12.0
-bg_color = Color(0.0666667, 0.0666667, 0.0666667, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.768627, 0, 0.9)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="Style_prompt"]
-content_margin_left = 16.0
-content_margin_top = 8.0
-content_margin_right = 16.0
-content_margin_bottom = 8.0
-bg_color = Color(0.0666667, 0.0666667, 0.0666667, 0.88)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.956863, 0.956863, 0.964706, 0.45)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="Style_progress_bg"]
-bg_color = Color(0.0666667, 0.0666667, 0.0666667, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.956863, 0.956863, 0.964706, 0.35)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="Style_progress_fill"]
-bg_color = Color(1, 0.768627, 0, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxFlat" id="Style_button"]
-content_margin_left = 18.0
-content_margin_top = 10.0
-content_margin_right = 18.0
-content_margin_bottom = 10.0
-bg_color = Color(1, 0.768627, 0, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="Style_button_hover"]
-content_margin_left = 18.0
-content_margin_top = 10.0
-content_margin_right = 18.0
-content_margin_bottom = 10.0
-bg_color = Color(1, 0.854902, 0.313726, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="Style_button_cancel"]
-content_margin_left = 18.0
-content_margin_top = 10.0
-content_margin_right = 18.0
-content_margin_bottom = 10.0
-bg_color = Color(0.14902, 0.14902, 0.14902, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.956863, 0.956863, 0.964706, 0.45)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="Style_result"]
-content_margin_left = 24.0
-content_margin_top = 18.0
-content_margin_right = 24.0
-content_margin_bottom = 18.0
-bg_color = Color(0.0666667, 0.0666667, 0.0666667, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.768627, 0, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+[ext_resource type="Theme" path="res://resources/ui/creator_tycoon_theme.tres" id="2_theme"]
 
 [node name="HudMain" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -118,15 +14,15 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("2_theme")
 
 [node name="TopBar" type="PanelContainer" parent="Root"]
 layout_mode = 0
 offset_left = 16.0
 offset_top = 16.0
-offset_right = 380.0
-offset_bottom = 78.0
+offset_right = 420.0
+offset_bottom = 82.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Style_panel")
 
 [node name="TopRow" type="HBoxContainer" parent="Root/TopBar"]
 layout_mode = 2
@@ -135,16 +31,36 @@ theme_override_constants/separation = 28
 [node name="MoneyLabel" type="Label" parent="Root/TopBar/TopRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.768627, 0, 1)
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"MoneyLabel"
 text = "Argent : $0"
 
 [node name="SubscribersLabel" type="Label" parent="Root/TopBar/TopRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.956863, 0.956863, 0.964706, 1)
-theme_override_font_sizes/font_size = 22
 text = "Abonnés : 0"
+
+[node name="ToastPanel" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -320.0
+offset_top = 96.0
+offset_right = 320.0
+offset_bottom = 156.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"ToastPanel"
+
+[node name="ToastLabel" type="Label" parent="Root/ToastPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ToastLabel"
+text = "Vous avez obtenu votre studio."
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="PromptPanel" type="PanelContainer" parent="Root"]
 layout_mode = 1
@@ -153,20 +69,19 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -240.0
+offset_left = -260.0
 offset_top = -112.0
-offset_right = 240.0
-offset_bottom = -60.0
+offset_right = 260.0
+offset_bottom = -56.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Style_prompt")
+theme_type_variation = &"PromptPanel"
 
 [node name="PromptLabel" type="Label" parent="Root/PromptPanel"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.956863, 0.956863, 0.964706, 1)
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"PromptLabel"
 text = "[E] Interact"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -186,7 +101,6 @@ offset_right = 230.0
 offset_bottom = 100.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("Style_panel")
 
 [node name="ModeContent" type="VBoxContainer" parent="Root/ModePanel"]
 layout_mode = 2
@@ -195,8 +109,7 @@ alignment = 1
 
 [node name="ModeTitle" type="Label" parent="Root/ModePanel/ModeContent"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.956863, 0.956863, 0.964706, 1)
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"ModeTitle"
 text = "Que veux-tu publier ?"
 horizontal_alignment = 1
 
@@ -209,35 +122,19 @@ alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
-theme_override_colors/font_color = Color(0.0666667, 0.0666667, 0.0666667, 1)
-theme_override_colors/font_hover_color = Color(0.0666667, 0.0666667, 0.0666667, 1)
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("Style_button")
-theme_override_styles/hover = SubResource("Style_button_hover")
-theme_override_styles/pressed = SubResource("Style_button_hover")
 text = "LIVE"
 
 [node name="VideoButton" type="Button" parent="Root/ModePanel/ModeContent/ModeButtons"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
-theme_override_colors/font_color = Color(0.0666667, 0.0666667, 0.0666667, 1)
-theme_override_colors/font_hover_color = Color(0.0666667, 0.0666667, 0.0666667, 1)
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("Style_button")
-theme_override_styles/hover = SubResource("Style_button_hover")
-theme_override_styles/pressed = SubResource("Style_button_hover")
 text = "VIDEO"
 
 [node name="CancelButton" type="Button" parent="Root/ModePanel/ModeContent"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
-theme_override_colors/font_color = Color(0.956863, 0.956863, 0.964706, 1)
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("Style_button_cancel")
-theme_override_styles/hover = SubResource("Style_button_cancel")
-theme_override_styles/pressed = SubResource("Style_button_cancel")
+theme_type_variation = &"CancelButton"
 text = "Annuler"
 
 [node name="ProgressBar" type="ProgressBar" parent="Root"]
@@ -255,8 +152,6 @@ offset_right = 260.0
 offset_bottom = -130.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_styles/background = SubResource("Style_progress_bg")
-theme_override_styles/fill = SubResource("Style_progress_fill")
 max_value = 100.0
 show_percentage = false
 
@@ -275,13 +170,12 @@ offset_right = 260.0
 offset_bottom = 80.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("Style_result")
+theme_type_variation = &"ResultPanel"
 
 [node name="ResultLabel" type="Label" parent="Root/ResultPanel"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.956863, 0.956863, 0.964706, 1)
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"ResultLabel"
 text = "Publié"
 horizontal_alignment = 1
 vertical_alignment = 1

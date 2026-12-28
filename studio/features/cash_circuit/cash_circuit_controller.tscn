@@ -1,6 +1,7 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://features/cash_circuit/cash_circuit_controller.gd" id="1_circuit"]
+[ext_resource type="Font" path="res://resources/ui/tycoon_font.tres" id="2_font"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_body"]
 albedo_color = Color(0.0666667, 0.0666667, 0.0666667, 1)
@@ -188,6 +189,7 @@ unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.35, 0.04)
 pixel_size = 0.003
 text = "À récupérer : $0"
+font = ExtResource("2_font")
 font_size = 48
 modulate = Color(1, 0.768627, 0, 1)
 outline_size = 6

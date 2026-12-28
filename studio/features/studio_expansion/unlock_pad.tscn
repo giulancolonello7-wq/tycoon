@@ -1,6 +1,7 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://features/studio_expansion/unlock_pad.gd" id="1_pad"]
+[ext_resource type="Font" path="res://resources/ui/tycoon_font.tres" id="2_font"]
 
 [sub_resource type="BoxShape3D" id="Shape_pad"]
 size = Vector3(2.0, 0.2, 2.0)
@@ -48,6 +49,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 pixel_size = 0.0035
 billboard = 1
 text = "Débloquer"
+font = ExtResource("2_font")
 font_size = 48
 modulate = Color(0.0666667, 0.0666667, 0.0666667, 1)
 outline_size = 6

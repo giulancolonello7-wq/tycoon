@@ -7,6 +7,7 @@ signal hit_rejected(reason: StringName)
 
 var total_hits: int = 0
 var _hit_locked: bool = false
+var _active: bool = true
 var _economy: Node
 
 func _ready() -> void:
@@ -15,14 +16,26 @@ func _ready() -> void:
 	if _economy == null:
 		push_error("CentralCashBox1D requires the EconomyService autoload")
 
+func set_active(active: bool) -> void:
+	_active = active
+	visible = active
+	var body: StaticBody3D = get_node_or_null("Body") as StaticBody3D
+	if body != null:
+		body.collision_layer = 1 if active else 0
+
+func is_active() -> bool:
+	return _active
+
 func try_interact() -> bool:
+	if not _active:
+		return false
 	return register_hit()
 
 func get_interact_prompt() -> String:
 	return "[E] Central box (+$1)"
 
 func register_hit() -> bool:
-	if _hit_locked:
+	if not _active or _hit_locked:
 		return false
 	if _economy == null:
 		_economy = get_node_or_null("/root/EconomyService")
